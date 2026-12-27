@@ -109,9 +109,9 @@ select,textarea,legend{margin:7px 0}
   #seeds input{padding:3px 1px;width:65%;letter-spacing:-.3px}
   .rail label{font-size:16px}
 }
-#atlas{width:min(824px,96vw)}
+#atlas{width:min(990px,96vw)}
 .chart{overflow:auto;background:#090618}
-#terrain{position:relative;min-width:720px;aspect-ratio:720/380}
+#terrain{position:relative;min-width:900px;aspect-ratio:900/540}
 #terrain svg{width:100%;height:100%;opacity:.65}
 #terrain button{position:absolute;transform:translate(-50%,-50%);background:#100c20;font-size:18px;padding:4px;width:max-content;max-width:102px;overflow-wrap:anywhere;line-height:1}
 #terrain button:is(:hover,[aria-pressed=true]){outline:2px solid currentColor;background:#362149;z-index:1}
@@ -124,9 +124,11 @@ select,textarea,legend{margin:7px 0}
 #face{width:70px;height:70px;float:left;margin:8px 16px 12px 0}
 .portrait{width:38px;height:38px;flex:none}
 .reading{clear:both}
-@media(max-width:520px){#face{width:54px;height:54px;margin-right:10px}}
+@media(max-width:520px){#face{width:70px;height:70px;margin-right:10px}}
 #terrain canvas{position:absolute;inset:0;width:100%;height:100%}
 #terrain svg{position:relative;opacity:.85}
 #terrain button{box-shadow:0 2px #090617;border:1px solid currentColor}
 #terrain button::before{content:'';position:absolute;bottom:100%;left:50%;width:10px;height:10px;background:currentColor;clip-path:polygon(0 42%,50% 0,100% 42%,100% 100%,0 100%);transform:translateX(-50%)}
 #terrain button[data-capital=true]::before{width:18px;height:14px;clip-path:polygon(0 0,20% 0,20% 35%,40% 35%,40% 0,60% 0,60% 35%,80% 35%,80% 0,100% 0,100% 100%,0 100%)}
+.legend{display:flex;flex-wrap:wrap;gap:4px 18px;font:19px var(--pixel);color:#e6c6a9;padding:8px 0;border-bottom:1px solid var(--line)}
+.legend span:nth-child(4){color:#71c9ef}

@@ -10,13 +10,14 @@ export function atlas(world,person,visit) {
   document.getElementById('land').textContent=world.name+' · Year '+world.year+' · '+world.climate;
   document.getElementById('leave').onclick=()=>dialog.close();
   const svg=terrain.querySelector('svg');
-  terrain.replaceChildren(relief(world,colors),svg);
+  const {canvas,points}=relief(world,colors);
+  terrain.replaceChildren(canvas,svg);
   svg.replaceChildren();
   for(const road of world.roads){
-    const from=world.towns[road.a],to=world.towns[road.b];
-    const line=document.createElementNS(svg.namespaceURI,'line');
-    for(const [key,value] of Object.entries({x1:from.x,y1:from.y,x2:to.x,y2:to.y,
-      'stroke-width':2,stroke:road.mode==='local'?colors[from.realm]:'#fff','stroke-dasharray':road.mode==='local'?'none':'5 5'}))
+    const from=points[road.a],to=points[road.b];
+    const line=document.createElementNS(svg.namespaceURI,'path');
+    for(const [key,value] of Object.entries({d:`M${2*from.x} ${2*from.y} Q${from.x+to.x+8} ${from.y+to.y-12} ${2*to.x} ${2*to.y}`,fill:'none',
+      'stroke-width':2,stroke:road.mode==='local'?colors[world.towns[road.a].realm]:'#fff','stroke-dasharray':road.mode==='local'?'none':'5 5'}))
       line.setAttribute(key,value);
     svg.append(line);
   }
@@ -28,8 +29,8 @@ export function atlas(world,person,visit) {
   }
   const pins=world.towns.map(t=>{
     const pin=add(terrain,'button',(t.size==='capital'?'✦ ':'')+t.name);
-    pin.style.left=t.x/7.2+'%';
-    pin.style.top=t.y/3.8+'%';
+    pin.style.left=points[t.id].x/4.5+'%';
+    pin.style.top=points[t.id].y/2.7+'%';
     pin.style.color=colors[t.realm];
     pin.dataset.capital=t.size==='capital';
     pin.onclick=()=>select(t.id);

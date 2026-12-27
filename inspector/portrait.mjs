@@ -1,40 +1,66 @@
 import { stream } from '../engine/world.mjs';
 
-// Each mask is a strip of sixteen-bit scanlines, most significant pixel first.
-const hair = [
-  [0x03e0,0x0ff8,0x1bfc,0x3f7e,0x3c1e,0x3806],
-  [0x0804,0x1e1c,0x3ffe,0x7ff6,0x367e,0x203e],
-  [0x0100,0x0780,0x1fc0,0x3ff8,0x303c,0x201c],
-  [0x0000,0x0ff0,0x1818,0x300c,0x2006,0x2006],
-  [0x0038,0x0ffc,0x3ffe,0x7dfe,0x7ff8,0x7384],
-  [0x0440,0x1ef8,0x3ffc,0x3bde,0x3066,0x3026]
-];
+// Scanline fills keep diagonal cuts sharp and the palette strictly three inks.
 export function portrait(canvas,person) {
-  const pick = stream(person.worldSeed ?? 0,person.personSeed,9183);
-  const brow = pick([[0x0e70,0x0200],[0x1818,0x0660],[0x0c38,0x1000],[0x1e78,0x0040]]);
-  const eyes = pick([0x0c30,0x0420,0x0e38,0x0810]);
-  const nose = pick([[0x0100,0x0200,0x03c0],[0x0080,0x0080,0x01c0],[0x0100,0x0300,0x0100]]);
-  const jaw = pick([[0x1008,0x1008,0x0810,0x0420,0x03c0],
-    [0x2004,0x1008,0x1008,0x1008,0x0ff0],[0x1008,0x0810,0x0810,0x0420,0x03c0]]);
-  const rows = [...pick(hair),0x2004,0x2004,0x2004,0x2004,0x1008,...jaw];
-  rows[6] |= brow[0];
-  rows[7] |= brow[1];
-  rows[8] |= eyes;
-  nose.forEach((bits,i)=>rows[9+i] |= bits);
-  rows[12] |= pick([0x03c0,0x07c0,0x01e0,0x0420]);
-  rows[13] |= pick([0,0x0180,0x0240]);
-  if(person.race==='elf') {rows[7]|=0xc003;rows[8]|=0x4002;}
-  if(person.race==='orc') rows[12]|=0x0420;
-  if(person.race==='dwarf'||pick([false,false,true])) {
-    rows[11]|=0x0e70; rows[13]|=0x0c30; rows[14]|=0x07e0;
-  }
-  const flip=pick([true,false]);
+  const pick=stream(person.worldSeed??0,person.personSeed,9183);
+  const black='#000', white='#fff', shade='#b68bca';
+  canvas.width=canvas.height=32;
   const ctx=canvas.getContext('2d');
-  canvas.width=canvas.height=16;
-  rows.forEach((row,y)=>{
-    for(let x=0;x<16;x++){
-      ctx.fillStyle=row & (1<<x)?'#140d24':'#ebc8af';
-      ctx.fillRect(flip?x:15-x,y,1,1);
+  if(pick([true,false])) {ctx.translate(32,0);ctx.scale(-1,1);}
+  function block(color,x,y,w=1,h=1){
+    ctx.fillStyle=color;
+    ctx.fillRect(x,y,w,h);
+  }
+  function shape(color,...points){
+    for(let y=0;y<32;y++){
+      const crossings=[];
+      let [a,b]=points.at(-1);
+      for(const [x1,y1] of points){
+        if((b>y)!==(y1>y)) crossings.push(Math.round(a+(x1-a)*(y-b)/(y1-b)));
+        a=x1;b=y1;
+      }
+      crossings.sort((l,r)=>l-r);
+      for(let i=0;i<crossings.length;i+=2) block(color,crossings[i],y,crossings[i+1]-crossings[i]);
     }
-  });
+  }
+  const chin=pick([1,3,5]), eye=pick([13,14,15]), nose=pick([16,17,18]);
+  const beard=person.race==='dwarf'||pick([false,false,false,true]);
+  const ear=person.race==='elf'?8:15;
+  block(black,0,0,32,32);
+  shape(shade,[1,32],[11,26],[20,25],[31,32]);
+  shape(black,[7,32],[13,26],[21,26],[26,32]);
+  shape(shade,[1,ear],[8,16],[7,22],[4,20]);
+  shape(white,[31,ear],[24,17],[25,21],[28,19]);
+  shape(shade,[5,6],[17,2],[26,7],[25,22],[18+chin,29],[15-chin,29],[6,22]);
+  shape(white,[12,6],[24,6],[25,16],[22,19],[24,20],[18+chin,27],[15,28],[11,24],[13,19],[9,17]);
+  const hair=pick([0,1,2,3,4]);
+  if(hair===0) shape(black,[4,3],[21,2],[7,16],[5,20]);
+  if(hair===1) shape(black,[3,4],[25,2],[28,14],[21,7],[19,12],[18,6],[8,9],[7,17]);
+  if(hair===2) shape(black,[4,4],[29,3],[28,14],[23,11],[15,7],[6,13]);
+  if(hair===3) shape(black,[3,4],[28,3],[25,9],[21,7],[17,10],[14,7],[9,11],[8,8],[5,17]);
+  if(hair!==4){
+    const peak=pick([10,16,22]);
+    shape(shade,[2,10],[peak,0],[27,4],[peak,3],[7,8]);
+    shape(white,[8,6],[peak,1],[peak+3,2]);
+    block(shade,4,10,1,5);
+  }
+  const slope=pick([-2,0,2]);
+  for(const x of [7,18]){
+    const tilt=x===7?slope:-slope;
+    shape(black,[x,eye-3],[x+7,eye-3+tilt],[x+7,eye-1+tilt],[x,eye-1]);
+    block(black,x,eye,6,2);
+    block(white,x+1,eye+1,4,1);
+    block(black,x+3,eye,2,2);
+    if(person.age>45) block(black,x+1,eye+3,3);
+  }
+  shape(black,[15,eye-1],[nose,19],[13,20],[15,18]);
+  block(black,18,19,2);
+  if(beard){
+    shape(black,[6,19],[12,24],[13,21],[20,21],[23,24],[25,20],[23,27],[16,32],[8,28]);
+    for(let x=10;x<23;x+=3) block(shade,x,26,1,pick([1,2,3]));
+  }
+  block(beard?white:black,13,23,pick([5,6,7]));
+  block(black,14,25,3);
+  if(person.race==='orc') for(const x of [12,19]) block(white,x,21,1,3);
+  if(pick([true,false]))block(white,4,21,1,3);
 }

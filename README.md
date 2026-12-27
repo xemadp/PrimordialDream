@@ -10,6 +10,12 @@ In Skarngarh, someone stamped a black hand on every sack of grain the crown took
 
 PrimordialDream is a procedural archive of fictional lives. Each dream draws on what the sleeper has experienced or heard. A familiar voice, a debt or a feeling of guilt can lead from one memory into another.
 
+## Witness
+
+Open **Witness** above a dream to see its recurring images gathered into a twelve-second pixel loop. Use the arrows to read it sentence by sentence, drag the slider to a passage, or choose **Whole** to return. You decide when to move on. **Pause** holds the picture still. Visitors who prefer reduced motion start with a still image.
+
+[Visit Krazanmok on night 360](https://xemadp.github.io/PrimordialDream/#42-89-7-360). Look for a spade falling upwards.
+
 ## Selected Dreamer
 
 The world moves one night every 30 minutes. Its twelve months last 30 nights each. A year passes in seven and a half days. Everyone visiting at the same time sees the same **Selected Dreamer**.

@@ -45,6 +45,7 @@
 <canvas id="face" aria-label="Sleeper portrait"></canvas>
 <h2>Dream of <span id="name"></span></h2>
 <div id="bio"></div>
+<button id="witness">✧ Witness</button>
 <div class="reading"><canvas id="isle" aria-hidden="true"></canvas><div id="prose" aria-live="polite"></div></div>
 <div class="row actions"><button id="review"><i data-icon="pen"></i><span>Review dream</span></button>
 <button id="save"><i data-icon="bookmark"></i><span>Save</span></button>
@@ -54,6 +55,17 @@
 </div>
 <p id="notice" role="status"></p>
 </main>
+<dialog class="window" id="vision" aria-labelledby="visionTitle">
+<div class="row"><h3 id="visionTitle"></h3><button id="dismiss" aria-label="Close vision">×</button></div>
+<canvas id="apparition" width="256" height="144" role="img"></canvas>
+<input id="passages" aria-label="Explore passages" type="range" min="0" step="1">
+<div class="row controls">
+<button id="earlier" aria-label="Previous passage">←</button>
+<button id="entire">Whole</button><button id="motion">Pause</button>
+<button id="later" aria-label="Next passage">→</button>
+</div>
+<div id="passage" aria-live="polite"></div>
+</dialog>
 <dialog class="window" id="atlas" aria-labelledby="land"><div class="row"><h3 id="land"></h3><button id="leave" aria-label="Close map">×</button></div>
 <div class="chart"><div id="terrain"><svg viewBox="0 0 900 540" aria-hidden="true"></svg></div></div>
 <div class="legend"><span>✦ Capital</span><span>▲ Mountains</span><span>♠ Forest</span><span>〰 River</span><span>― Local road</span><span>┄ Border crossing</span></div>

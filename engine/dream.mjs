@@ -1,0 +1,67 @@
+import { motifs } from './motifs.mjs';
+import { picker, validateSeed } from './random.mjs';
+import { life } from './person.mjs';
+import { pressures } from './content.mjs';
+export { picker, life };
+
+// A consecutive archive of eight entries revisits one of its first seven people.
+export function personFor(seed) {
+  const pick = picker(seed);
+  return seed % 8 === 7 ? seed - pick([1,2,3,4,5,6,7]) : seed;
+}
+
+const endings = {
+  pulse: ['holdStill','count'], distance: ['chase','wait'], summer: ['answer','save'],
+  ink: ['scrub','hide'], hands: ['release','work'], thread: ['cut','follow'], echo: ['reply','hush'],
+};
+
+export function choices(s) {
+  if (s.ended) return [];
+  if (s.change && s.encounter) return Object.keys(motifs[s.change][2]).map(action => ({ action, ended: true }));
+  if (s.change) return endings[s.change].map(action => ({ action, ended: true }));
+  if (!s.cue) return [{ action: 'recall', cue: true }];
+  if (s.encounter) return [{ action: s.encounter, change: s.encounter }];
+  if (!s.contact) {
+    if (s.route === 'encounter') return s.possible.map(encounter => ({ action: 'approach', encounter }));
+    const actions = [
+    { action: 'touch', contact: 'palm' },
+    { action: 'listen', contact: 'ear' },
+    ];
+    if (s.possible.includes('ink')) actions.push({ action: 'sign', contact: 'ink' });
+    if (s.possible.includes('hands')) actions.push({ action: 'reach', contact: 'hands' });
+    if (s.possible.includes('echo')) actions.push({ action: 'call', contact: 'echo' });
+    return actions;
+  }
+  return s.possible.filter(change => ['palm','ear'].includes(s.contact)
+    ? change !== 'hands' || s.contact === 'palm' : change === s.contact)
+    .map(change => ({ action: change, change }));
+}
+
+export function simulate(person, pick) {
+  const conflict = pick(person.conflicts.flatMap(c => Array(c.weight).fill(c)));
+  const event = person.history[conflict.source];
+  const possible = pressures[event.kind].slice(2);
+  const clarity = pick(['suggestive','suggestive','suggestive','direct','oblique']);
+  const opening = pick(['room','home','trade','custom','pressure','trait','memory','street']);
+  const route = possible.every(type => endings[type]) && pick([true,false,false]) ? 'door' : 'encounter';
+  let state = { possible, route, feeling: conflict.feelings[0] };
+  const events = [];
+  while (events.length < 6) {
+    const available = choices(state);
+    if (!available.length) break;
+    const next = pick(available);
+    events.push(next);
+    const { action, ...effects } = next;
+    state = { ...state, ...effects };
+  }
+  return { person, opening, source: conflict.source, clarity, events, state };
+}
+
+export function dreamFor(person, seed) {
+  return { seed: validateSeed(seed), ...simulate(person, picker((seed ^ 0x9e3779b9) >>> 0)) };
+}
+
+export function generate(seed, personSeed = personFor(seed)) {
+  return dreamFor(life(personSeed), seed);
+}
+

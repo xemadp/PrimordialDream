@@ -1,0 +1,110 @@
+@font-face{font-family:Jersey;src:url('./Jersey10-Regular.ttf') format('truetype');font-display:swap}
+*{box-sizing:border-box}
+:root{color-scheme:dark;--ink:#f2ddee;--lilac:#d3adeb;--line:#684e82;--night:#060512;--pixel:Jersey,monospace}
+body{margin:0;background:#030411;color:var(--ink);font:16px/1.5 Georgia,serif;min-height:100vh}
+canvas{display:block;image-rendering:pixelated}
+#sky,body:after{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:-1}
+body:after{content:'';background:repeating-linear-gradient(#10072b12 0 2px,#00001933 2px 3px);z-index:5}
+header,main{width:min(1120px,86%);margin-left:max(3%,(100% - 1300px)/2)}
+header,.brand,nav,.row,button,summary,h3,#number{display:flex;align-items:center;gap:10px}
+header,.row{justify-content:space-between}
+header{min-height:clamp(142px,20vh,188px);padding:16px 1vw}
+.brand{gap:20px;text-shadow:2px 2px #070518}
+#crescent{width:100px;filter:drop-shadow(0 0 10px #e6a3bc55)}
+h1,h2{font:italic bold clamp(35px,4.4vw,62px)/1.1 Georgia,serif;letter-spacing:-1px;margin:0;color:#efcfe6}
+.motto{font:clamp(15px,1.4vw,21px)/1.5 monospace;color:#e3c3f5;text-align:center}
+nav{border:1px solid #aa7bbc;box-shadow:inset 0 0 0 2px #100925,inset 0 0 0 3px #55395d;background:#050410dc;padding:4px}
+main{display:grid;grid-template-columns:235px minmax(0,1fr);gap:18px;padding-bottom:40px}
+.rail,.folio{display:flex;flex-direction:column;gap:13px;min-width:0}
+.window{
+  background:linear-gradient(115deg,#050410fa,#0a0716fa) padding-box;
+  border:18px solid #8965a5;
+  border-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' shape-rendering='crispEdges'%3E%3Crect width='48' height='48' fill='%23060412'/%3E%3Cpath fill='none' stroke='%23ae80bd' d='M4.5 2.5h39v2h2v39h-2v2h-39v-2h-2v-39h2zM15 5.5h18M15 42.5h18M5.5 15v18M42.5 15v18'/%3E%3Cg id='c'%3E%3Cpath fill='%23c294ca' d='M5 5h4v2h2v2H9v2H7V9H5zM4 13h3v2H4zM13 4h2v3h-2zM10 10h3v3h-3zM14 8h4v2h-4zM8 14h2v4H8zM15 15h2v2h-2z'/%3E%3C/g%3E%3Cuse href='%23c' transform='rotate(90 24 24)'/%3E%3Cuse href='%23c' transform='rotate(180 24 24)'/%3E%3Cuse href='%23c' transform='rotate(270 24 24)'/%3E%3C/svg%3E") 18;
+  box-shadow:0 3px 0 #02020b,0 0 15px #08041f66
+}
+button,summary,h3,#number,label,legend{font:normal 23px/1.1 var(--pixel);letter-spacing:.35px}
+button,input,textarea,select{border:0;border-radius:0;color:inherit;background:none;padding:7px 10px}
+button,summary{cursor:pointer;color:var(--lilac)}
+button:hover,summary:hover,.gold{background:#462557;color:#fff0fa}
+.gold{border:1px solid #9666ad;justify-content:center;width:100%;margin-top:12px}
+.gold:hover{background:#68397b}
+:focus-visible{outline:2px solid #ffdbb9;outline-offset:-2px}
+svg{height:17px;width:17px;flex:none}
+h3,#number{margin:0;color:#f4d2ec}
+h3{font-size:26px;margin:0 4px 10px}
+h3:before,#number:before{content:'✦';font:17px Georgia;color:#efbdde}
+.explore button{width:100%;padding:7px;justify-content:space-between}
+.explore button:hover:after{content:'▸'}
+.rail label{display:flex;align-items:center;justify-content:space-between;font-size:21px;margin:7px 0}
+input,textarea,select{font:16px/1.4 monospace;background:#120d23;border:1px solid var(--line);width:100%;padding:6px}
+#seeds input{width:62%;font:21px var(--pixel)}
+#error:empty{display:none}
+#error{color:#ffb6b2}
+.seal{padding:0;background-color:#080416}
+#seal{width:100%;height:74px}
+article{padding:0 10px 3px}
+.heading{border-bottom:1px solid var(--line);padding-bottom:4px}
+#number{font-size:21px;color:var(--lilac);text-transform:uppercase;letter-spacing:1px}
+h2{font-size:clamp(30px,3vw,42px);margin:14px 0 4px;overflow-wrap:anywhere}
+#bio{color:#c6a9dc;font:15px/1.5 monospace}
+.reading{margin:20px 0;display:flow-root}
+#isle{float:left;width:43%;margin:0 24px 12px 0;border:2px solid #9066a6;outline:1px solid #3e2855;outline-offset:2px}
+#prose{font:20px/1.56 Georgia,serif;white-space:pre-line;color:#faeaf3;overflow-wrap:anywhere}
+.actions{justify-content:start;padding-top:8px;border-top:1px solid var(--line);gap:6px}
+#export{margin-left:auto}
+aside{padding:0 9px}
+#panels{display:flex;flex-wrap:wrap;column-gap:12px}
+details{max-width:100%}
+details[open]{width:100%}
+summary{list-style:none;padding:7px 6px;font-size:21px}
+summary::-webkit-details-marker{display:none}
+details[open] summary{color:#ffe7c0}
+details[open] summary:after{content:' −'}
+details p,#entries p{padding:9px 8px;margin:0;white-space:pre-line;overflow-wrap:anywhere;color:#ddcce4;font-size:17px}
+b{display:block;font:22px var(--pixel);color:#e1b5ed;margin-bottom:3px}
+dialog{width:min(540px,95vw);max-height:88vh;overflow:auto;padding:12px;color:var(--ink)}
+dialog::backdrop{background:#020210c9}
+dialog .row{margin-bottom:16px}
+#close{font-size:30px}
+#tags,#entries section{display:flex;flex-wrap:wrap;gap:10px}
+#tags label{display:flex;gap:6px;align-items:center;font:16px Georgia}
+input[type=checkbox]{width:17px;height:17px;accent-color:var(--lilac)}
+fieldset{padding:0;margin:20px 0;border:none}
+select,textarea,legend{margin:7px 0}
+#entries p{border-top:1px solid var(--line)}
+#notice:not(:empty){position:fixed;bottom:15px;left:50%;transform:translateX(-50%);background:var(--night);padding:12px;border:1px solid var(--line)}
+@media(max-width:1100px){
+  header,main{width:94%;margin:auto}
+  main{grid-template-columns:215px minmax(0,1fr);gap:10px}
+  #isle{width:47%;margin-right:16px}
+  #prose{font-size:18px}
+}
+@media(max-width:810px){
+  header{flex-direction:column;padding:18px 0}
+  #crescent{width:64px}.brand{gap:8px}
+  main{display:block}
+  .rail{display:grid;grid-template-columns:1fr 1.25fr;gap:6px;margin-bottom:10px}
+  .seal{display:none}
+  .rail button{font-size:20px;padding:6px 2px}
+  #seeds input{font-size:18px;padding:3px}
+  .rail label{font-size:18px}
+  #isle{width:40%}
+}
+@media(max-width:540px){
+  h1{font-size:clamp(25px,7vw,35px)}.motto{font-size:11px}
+  #crescent{width:54px}
+  .window{border-width:12px}
+  .rail{grid-template-columns:1fr 1.15fr}
+  .rail button{font-size:18px}
+  .rail label{gap:3px;margin:4px 0;font-size:17px}
+  #seeds input{min-width:0;width:60%;font-size:16px}
+  h3{font-size:22px;margin-bottom:6px}
+  .actions button{font-size:18px;padding:6px 2px;gap:5px}
+  .actions svg{width:14px;height:14px}
+  #isle{float:none;width:100%;margin:0 0 15px;max-height:200px;object-fit:cover}
+  article{padding:0 6px}#number{font-size:18px}
+}
+@media(max-width:405px){
+  #seeds input{padding:3px 1px;width:65%;letter-spacing:-.3px}
+  .rail label{font-size:16px}
+}

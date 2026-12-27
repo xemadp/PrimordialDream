@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PrimordialDream · The Dream Engine</title>
+<meta name="description" content="Read the dreams of fictional people and explore the memories, relationships and feelings behind them.">
+<link rel="stylesheet" href="./inspector/style.css">
+</head>
+<body>
+<canvas id="sky" aria-hidden="true"></canvas>
+<header>
+<div class="brand"><canvas id="crescent" width="64" height="64" aria-hidden="true"></canvas>
+<div><h1>PrimordialDream</h1><div class="motto">a place where dreams never end…</div></div></div>
+<nav><button id="recent">Recent dreams</button><button id="journal">Journal <span id="count">0</span></button></nav>
+</header>
+<main>
+<div class="rail">
+<section class="window explore">
+<h3>Explore</h3>
+<button type="button" id="another">Another dream</button>
+<button type="button" id="new">New person</button>
+<button id="surprise">Random dream</button>
+</section>
+<form class="window" id="seeds">
+<h3>Seeds</h3>
+<label>Person<input aria-label="Person seed" id="person" inputmode="numeric" required pattern="[0-9]+" maxlength="10"></label>
+<label>Dream<input aria-label="Dream seed" id="seed" inputmode="numeric" required pattern="[0-9]+" maxlength="10"></label>
+<button class="gold">Generate</button>
+<p id="error" role="alert"></p>
+</form>
+<div class="window seal" aria-hidden="true"><canvas id="seal" width="136" height="48"></canvas></div>
+</div>
+<div class="folio">
+<article class="window">
+<div class="row heading"><span id="number"></span><button id="copy" aria-label="Copy dream text" title="Copy dream text"><i data-icon="copy"></i></button></div>
+<h2>Dream of <span id="name"></span></h2>
+<div id="bio"></div>
+<div class="reading"><canvas id="isle" aria-hidden="true"></canvas><div id="prose" aria-live="polite"></div></div>
+<div class="row actions"><button id="review"><i data-icon="pen"></i><span>Review dream</span></button>
+<button id="save"><i data-icon="bookmark"></i><span>Save</span></button>
+<button id="export" title="Export dream JSON"><i data-icon="download"></i>JSON</button></div>
+</article>
+<aside class="window"><h3>Behind the dream</h3><div id="panels"></div></aside>
+</div>
+<p id="notice" role="status"></p>
+</main>
+<dialog class="window" id="modal" aria-labelledby="heading"><div class="row"><h3 id="heading"></h3><button id="close" aria-label="Close">×</button></div>
+<div id="entries"></div>
+<form id="notes">
+<label>Overall impression<select id="rating"><option>Unrated</option><option>Compelling</option><option>Mixed</option><option>Weak</option></select></label>
+<fieldset><legend>What stood out?</legend><div id="tags"></div></fieldset>
+<label>Reader notes<textarea id="comment" rows="5" placeholder="What stayed with you? What felt forced?"></textarea></label>
+<button class="gold">Save review</button>
+</form>
+</dialog>
+<script type="module" src="./inspector/app.mjs"></script>
+</body></html>

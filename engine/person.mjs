@@ -88,6 +88,10 @@ export function biography(personSeed) {
       source: e.id, detail: e.kind === 'spell' ? p.place.magic : e.kind === 'observance' ? p.place.custom : incidents[e.kind][1], yearsAgo: p.age - e.age,
       clarity: pick(['fragmentary','vivid','uncertain']),
     }));
+  return remember(p,history,memories);
+}
+
+export function remember(p,history,memories) {
   const emotions = {};
   for (const e of history) {
     const feelings = p.relationships[e.tie].attitudes.find(a => a.source === e.id).feelings;
@@ -101,17 +105,23 @@ export function biography(personSeed) {
 }
 
 export function life(personSeed) {
-  const p = biography(personSeed);
+  return prioritize(biography(personSeed));
+}
+
+export function prioritize(p) {
   const candidates = p.memories.map(memory => {
     const { source } = memory;
     const event = p.history[source];
-    const [want, fear] = pressures[event.kind];
+    const [want, fear] = event.motive ?? pressures[event.kind];
     const feelings = p.relationships[event.tie].attitudes.find(a => a.source === source).feelings;
     const affinity = p.traits.filter(t => feelings.some(f => affinities[t].includes(f))).length;
-    const weight = 1 + affinity * 2 + (memory.clarity === 'vivid' ? 1 : 0)
+    const weight = 1 + (event.publicId ? 4 : 0) + affinity * 2 + (memory.clarity === 'vivid' ? 1 : 0)
       + (memory.yearsAgo <= 3 ? 2 : 0) + Math.min(3, Math.floor(p.emotions[feelings[0]].strength / 3));
     return { source, want, fear, feelings: [...feelings], weight };
   });
-  const conflicts = candidates.sort((a,b) => b.weight - a.weight).slice(0,3);
+  candidates.sort((a,b) => b.weight - a.weight);
+  const conflicts = candidates.slice(0,3);
+  const shared = candidates.find(c => p.history[c.source].publicId);
+  if (shared) return { ...p, conflicts: [shared,...candidates.filter(c => c !== shared).slice(0,2)] };
   return { ...p, conflicts };
 }

@@ -21,9 +21,12 @@
 <button type="button" id="another">Another dream</button>
 <button type="button" id="new">New person</button>
 <button id="surprise">Random dream</button>
+<button id="map">World map</button>
+<button id="nextWorld">New world</button>
 </section>
 <form class="window" id="seeds">
 <h3>Seeds</h3>
+<label>World<input aria-label="World seed" id="world" inputmode="numeric" placeholder="Legacy" pattern="[0-9]+" maxlength="10"></label>
 <label>Person<input aria-label="Person seed" id="person" inputmode="numeric" required pattern="[0-9]+" maxlength="10"></label>
 <label>Dream<input aria-label="Dream seed" id="seed" inputmode="numeric" required pattern="[0-9]+" maxlength="10"></label>
 <button class="gold">Generate</button>
@@ -45,6 +48,9 @@
 </div>
 <p id="notice" role="status"></p>
 </main>
+<dialog class="window" id="atlas" aria-labelledby="land"><div class="row"><h3 id="land"></h3><button id="leave" aria-label="Close map">×</button></div>
+<div class="chart"><div id="terrain"><svg viewBox="0 0 720 380" aria-hidden="true"></svg></div></div>
+<div id="town"></div></dialog>
 <dialog class="window" id="modal" aria-labelledby="heading"><div class="row"><h3 id="heading"></h3><button id="close" aria-label="Close">×</button></div>
 <div id="entries"></div>
 <form id="notes">

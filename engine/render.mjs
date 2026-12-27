@@ -60,7 +60,7 @@ export function render(d) {
   const event = history[source];
   const { role, name } = relationships[event.tie];
   const detail = memories.find(m => m.source === source).detail;
-  const pick = picker((d.seed ^ 0x54a839bd) >>> 0);
+  const pick = picker((d.seed ^ (person.worldSeed===undefined?0:Math.imul(person.personSeed,0x9e3779b1)) ^ 0x54a839bd) >>> 0);
   const scene = introduce(d, pick, person.conflicts.find(c => c.source === source));
   const recall = pick([`I thought of ${name}, my ${role}.`,`My ${role}. ${name}.`,
     `It was ${name} I remembered first.`,`I couldn't get my ${role} out of my head.`,
@@ -80,6 +80,7 @@ export function render(d) {
   }
   const transition = events.findIndex(e => e.change);
   const fragments = [scene,...events.map(describe)].filter(Boolean);
+  if(d.omen) fragments.push(d.omen);
   if (transition < 0 || !scene) return fragments.join(' ');
   return [fragments.slice(0,transition+1).join(' '),fragments.slice(transition+1).join(' ')].join('\n\n');
 }

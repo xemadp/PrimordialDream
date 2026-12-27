@@ -64,8 +64,7 @@ export function ancestry(pick,culture) {
   return pick([0,1,2,3]) ? regions[culture].majority : pick(ancestries);
 }
 
-export function homeland(pick) {
-  const culture = pick(cultures);
+export function homeland(pick, culture = pick(cultures)) {
   const { roots, ends, fields, room, custom, magic, faith, creed } = regions[culture];
   const root = pick(roots.split(' '));
   const suffix = pick(ends.split(' ').filter(e => !root.toLowerCase().endsWith(e)));

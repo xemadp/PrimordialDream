@@ -109,3 +109,14 @@ select,textarea,legend{margin:7px 0}
   #seeds input{padding:3px 1px;width:65%;letter-spacing:-.3px}
   .rail label{font-size:16px}
 }
+#atlas{width:min(824px,96vw)}
+.chart{overflow:auto;background:#090618}
+#terrain{position:relative;min-width:720px;aspect-ratio:720/380}
+#terrain svg{width:100%;height:100%;opacity:.65}
+#terrain button{position:absolute;transform:translate(-50%,-50%);background:#100c20;font-size:18px;padding:4px;width:max-content;max-width:102px;overflow-wrap:anywhere;line-height:1}
+#terrain button:is(:hover,[aria-pressed=true]){outline:2px solid currentColor;background:#362149;z-index:1}
+#town{padding:12px 4px;overflow-wrap:anywhere}
+#town section{display:flex;flex-wrap:wrap;margin-bottom:12px}
+#town button,#panels button{font-size:20px;text-align:left}
+#town button:disabled{opacity:.55}
+[hidden]{display:none!important}

@@ -1,3 +1,5 @@
+import { continent, collectiveOmen } from './world.mjs';
+import { inhabitant } from './inhabitants.mjs';
 import { motifs } from './motifs.mjs';
 import { picker, validateSeed } from './random.mjs';
 import { life } from './person.mjs';
@@ -58,10 +60,12 @@ export function simulate(person, pick) {
 }
 
 export function dreamFor(person, seed) {
-  return { seed: validateSeed(seed), ...simulate(person, picker((seed ^ 0x9e3779b9) >>> 0)) };
+  const omen=person.worldSeed===undefined?null:collectiveOmen(person.worldSeed,seed);
+  return { ...(omen ? {omen} : {}), seed: validateSeed(seed), ...simulate(person, picker((seed ^ 0x9e3779b9) >>> 0)) };
 }
 
-export function generate(seed, personSeed = personFor(seed)) {
+export function generate(seed, personSeed = personFor(seed), worldSeed) {
+  if(worldSeed!==undefined) return dreamFor(inhabitant(continent(worldSeed),personSeed),seed);
   return dreamFor(life(personSeed), seed);
 }
 

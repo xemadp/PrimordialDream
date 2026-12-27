@@ -1,4 +1,7 @@
-import { generate, choices } from '../engine/dream.mjs';
+import { atlas } from './atlas.mjs';
+import { continent } from '../engine/world.mjs';
+import { inhabitant } from '../engine/inhabitants.mjs';
+import { generate, choices, dreamFor } from '../engine/dream.mjs';
 import { render } from '../engine/render.mjs';
 import { paint } from './sky.mjs';
 
@@ -39,10 +42,11 @@ function inspect(d){
     const detail=add(panels,'details','');
     const summary=add(detail,'summary',label);
     summary.insertAdjacentHTML('afterbegin',icon(key));
-    for(const [title,body] of items){
+    for(const [title,body,action] of items){
       const line=add(detail,'p','');
       add(line,'b',title);
       line.append(body);
+      if(action)add(line,'button',action.label).onclick=action.run;
     }
   }
   const who=e=>p.relationships[e.tie].name;
@@ -55,9 +59,29 @@ function inspect(d){
     ['Local magic',p.place.magic],
     [p.place.town,p.place.size+' · '+p.place.culture+'\n'+p.place.custom],
   ]);
+  if(world){
+    const e=p.history.find(e=>e.publicId);
+    const town=world.towns[p.townId];
+    const sibling=p.relationships[0];
+    const other=inhabitant(world,sibling.personSeed);
+    function perspective(person){
+      for(let seed=0;seed<128;seed++){
+        const reading=dreamFor(person,seed);
+        if(person.history[reading.source].publicId===e.publicId && reading.clarity!=='oblique')
+          return {label:'Read '+person.name+'’s dream · '+seed,run:()=>show(person.personSeed,seed)};
+      }
+    }
+    section('Shared event','star',[
+      [world.name+' · '+town.name+' · '+e.year,town.event.fact+' — '+town.event.institution],
+      ...[p,other].map(person=>{
+        const memory=person.history.find(h=>h.publicId===e.publicId);
+        return [person.name+' · '+memory.access,memory.fact,perspective(person)];
+      }),
+    ]);
+  }
   section('Relationships','links',p.relationships.map(r=>[r.name+' · '+r.role,
-    r.race+' · '+r.status+' · '+r.culture+'\n'+r.attitudes.map(a=>'Age '+p.history[a.source].age+' · '+a.feelings.join(', ')).join('\n')]));
-  section('Life history','history',p.history.map(e=>[ref(e.id)+mark(e.id),e.fact+(e.cause==null?'':'\nAfter '+p.history[e.cause].fact)]));
+    r.race+' · '+r.status+' · '+r.culture+'\n'+r.attitudes.map(a=>'Age '+p.history[a.source].age+' · '+a.feelings.join(', ')).join('\n'),world && {label:'Visit '+r.name,run:()=>show(r.personSeed,d.seed)}]));
+  section('Life history','history',p.history.map(e=>[ref(e.id)+mark(e.id),e.fact+(e.access?' · '+e.year+' · '+e.access:'')+(e.cause==null?'':'\nAfter '+p.history[e.cause].fact)]));
   section('Memories','eye',p.memories.map(m=>[ref(m.source)+mark(m.source),m.detail+'\n'+m.clarity]));
   section('Emotional landscape','heart',Object.entries(p.emotions).sort((a,b)=>b[1].strength-a[1].strength)
     .map(([f,v])=>[f+' · strength '+v.strength,v.sources.map(i=>ref(i)+' · '+p.history[i].fact).join('\n')]));
@@ -68,6 +92,7 @@ function inspect(d){
   const action=e=>e.action+(e.encounter?' → '+e.encounter:'');
   section('Generation trace','trace',[
     ['Source · '+ref(d.source),p.history[d.source].fact+'\n'+feeling+' · '+d.clarity+'\nOpening · '+d.opening+'\nRoute · '+route],
+    ...(d.omen?[['Collective dream',d.omen]]:[]),
     ...d.events.map(({action:name,...effects},i)=>{
       const eligible=choices(state).map(action);
       Object.assign(state,effects);
@@ -76,6 +101,7 @@ function inspect(d){
   ]);
 }
 const storageKey='dream-inspector-03';
+let world;
 let journal={}, recent=[], d, key, timer;
 function notify(msg){
   $('notice').textContent=msg;
@@ -97,15 +123,19 @@ function persist(){
 function valid(value){
   return /^[0-9]{1,10}$/.test(value) && Number(value)<=4294967295;
 }
-function show(person,seed,push=true){
-  if(!valid(person)||!valid(seed)){
-    $('error').textContent='Enter whole numbers between 0 and 4294967295 for both seeds.';
+function show(person,seed,push=true,land=world?.worldSeed??''){
+  if(!valid(person)||!valid(seed)||(land!==''&&!valid(land))){
+    $('error').textContent='Enter whole numbers between 0 and 4294967295 for each seed.';
     return;
   }
   $('error').textContent='';
-  d=generate(Number(seed),Number(person));
+  if(land==='')world=undefined;
+  else if(world?.worldSeed!==Number(land))world=continent(Number(land));
+  $('world').value=land;
+  $('map').hidden=!world;
+  d=world?dreamFor(inhabitant(world,Number(person)),Number(seed)):generate(Number(seed),Number(person));
   const p=d.person;
-  key=p.personSeed+'-'+d.seed;
+  key=(world?world.worldSeed+'-':'')+p.personSeed+'-'+d.seed;
   $('person').value=p.personSeed;
   $('seed').value=d.seed;
   $('name').textContent=p.name;
@@ -118,16 +148,22 @@ function show(person,seed,push=true){
   paint($('isle'),p.personSeed);
   sync();
 }
+function restore(parts,push){
+  show(parts.at(-2),parts.at(-1),push,parts.length===3?parts[0]:'');
+}
 function navigate(){
+  $('atlas').close();
   const pair=location.hash.slice(1).split('-');
-  if(pair.length===2 && pair.every(valid)) show(...pair,false);
+  if([2,3].includes(pair.length) && pair.every(valid)) restore(pair,false);
   else {
-    show(6,6,false);
+    show(6,6,false,42);
     if(location.hash) $('error').textContent='Invalid seed link. Showing the example dream.';
   }
 }
 window.onhashchange=()=>{if(location.hash!=='#'+key) navigate()};
-$('seeds').onsubmit=e=>{e.preventDefault();show($('person').value,$('seed').value)};
+$('seeds').onsubmit=e=>{e.preventDefault();show($('person').value,$('seed').value,true,$('world').value)};
+$('map').onclick=()=>atlas(world,d.person,id=>show(id,d.seed));
+$('nextWorld').onclick=()=>show(d.person.personSeed,d.seed,true,((world?.worldSeed??41)+1)>>>0);;
 $('another').onclick=()=>show(d.person.personSeed,(d.seed+1)>>>0);
 $('new').onclick=()=>show((d.person.personSeed+1)>>>0,(d.seed+1)>>>0);
 $('copy').onclick=async()=>{
@@ -165,12 +201,13 @@ function list(saved){
   }
   for(const entry of records){
     const line=add(box,'p','');
-    add(line,'b',entry.name+' · Person '+entry.key.split('-')[0]+' · Dream '+entry.key.split('-')[1]);
+    const parts=entry.key.split('-');
+    add(line,'b',entry.name+(parts.length===3?' · World '+parts[0]:'')+' · Person '+parts.at(-2)+' · Dream '+parts.at(-1));
     line.append(entry.prose);
     const r=entry.review;
     if(r){add(line,'b',[r.rating,...r.tags].join(' · '));line.append(r.note);}
     const buttons=add(box,'section','');
-    add(buttons,'button','Open dream').onclick=()=>{modal.close();show(...entry.key.split('-'))};
+    add(buttons,'button','Open dream').onclick=()=>{modal.close();restore(parts,true)};
     if(saved)add(buttons,'button','Remove').onclick=e=>{
       if(e.target.textContent==='Remove'){e.target.textContent='Confirm removal';return}
       delete journal[entry.key];persist();list(true);

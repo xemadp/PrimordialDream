@@ -12,10 +12,14 @@ PrimordialDream generates fictional lives and turns fragments of them into dream
 
 - **Another dream** keeps the same person and changes the dream.
 - **New person** moves on to another life.
-- **Random dream** chooses a fresh pair of seeds.
-- **Generate** opens the person and dream you specify.
+- **Random dream** picks another person and dream in this world.
+- **World map** shows roads, settlements, histories and residents. Choose a name to read their dream.
+- **New world** changes the continent while keeping the person and dream numbers.
+- **Generate** opens the world, person and dream you specify. Leave World blank for older two-number readings.
 
-Share the address after generating a dream to revisit that pair of seeds. The same seeds replay within a version. As the world grows, older links may lead to different dreams.
+Try world **42**, person **88**, dream **0**. Open **Shared event** to compare how two siblings remember the seizure of their town’s winter grain.
+
+Share the address after generating a dream to revisit those seeds. The same seeds replay within a version. As the world grows, older links may lead to different dreams.
 
 ## Keep a journal
 

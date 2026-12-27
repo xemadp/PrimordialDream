@@ -39,9 +39,9 @@ export const common = {
   blacksmith:'a hole burned through my shirt', messenger:'dust inside my mouth',
 };
 
-export function occupation(pick, place) {
+export function occupation(pick, place, allowRegionalCrafts=true) {
   const { fields: favored, culture } = place;
-  if (pick([true,true,false,false,false])) {
+  if (allowRegionalCrafts && pick([true,true,false,false,false])) {
     const { crafts } = regions[culture];
     const trade = pick(Object.keys(crafts));
     return { trade, trace: crafts[trade] };

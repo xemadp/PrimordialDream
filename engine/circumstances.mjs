@@ -1,0 +1,26 @@
+// Event-specific emotional responses, competing desires and tactile recollections.
+export const circumstances={
+  accident:['fear','regret','warn the crew','hearing the timber split again','A plum fell out of a workman’s pocket and rolled all the way to the well.'],
+  wave:['dread','grief','get everyone uphill','the sea going quiet again','The water went out so far that people walked to the wreck.'],
+  fire:['regret','fear','save the guild rolls','being blamed for the fire','We passed buckets long after the roof fell in.'],
+  raid:['anger','shame','find the prisoners','recognising a voice on the ship','The raiders knew our names. Someone had sold them the list.'],
+  levy:['resentment','fear','keep the house','the collectors coming back','We ate in the dark to make the house look empty.'],
+  pardon:['relief','doubt','believe the decree','the debt being called in again','They gave us the little strip of paper that used to own us.'],
+  miracle:['wonder','gratitude','taste the water again','finding the spring dry','The first water was cloudy. Even the priest got down on all fours.'],
+  curse:['shame','dread','appease the shrine','being chosen for the sacrifice','We counted the bad fruit out loud for the priest.'],
+  wedding:['affection','doubt','keep the promise','being known too well','There was a long pause before the second vow.'],
+  birth:['wonder','fear','keep the child safe','the cradle going quiet','We stood on either side of the cradle listening for breath.'],
+  mourning:['grief','longing','hear that voice again','forgetting the face','All day people brought food. Nobody brought a spoon.'],
+  relief:['pity','doubt','send enough','emptying our own stores','We packed the good loaves at the top so they would see them first.'],
+  hunger:['fear','shame','feed the household','being seen taking seconds','There was flour in the seams of the empty sack. We boiled it.'],
+  rebuild:['hope','doubt','start again','losing the new house','We marked the height of the old market in charcoal on the new wall.'],
+  arrival:['hope','loneliness','be taken in','being sent back','For weeks I slept with my boots under my head.'],
+  childhood:['affection','nostalgia','hear the old signal','growing apart','Our secret was a little hole behind the cupboard.'],
+  vigil:['duty','wonder','stay awake','missing the sign','The wick curled into the shape of an ear.'],
+  riot:['anger','fear','get the gates opened','being first through the breach','Somebody threw a loaf at the tax house. It went through the glass.'],
+  exile:['longing','anger','bring the banished home','passing the boundary stone','A strip of wool tied to a post was all that marked the border.'],
+  votive:['hope','shame','redeem the pledge','a second punishment','We left a dish of salt at the shrine and it was gone by dawn.'],
+  commission:['pride','doubt','finish the commission','failing the sovereign','They put the ruler’s mark on my tools before the work had begun.'],
+  smuggling:['fear','pride','get the cargo through','a lantern on the road','We wrapped the axles in rags to quiet the cart.'],
+  apprenticeship:['pride','longing','keep the craft alive','disgracing the family','At first I could only work with a hand over mine.']
+};

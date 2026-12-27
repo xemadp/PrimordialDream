@@ -1,3 +1,4 @@
+import { narrate } from './language.mjs';
 import { picker } from './random.mjs';
 import { motifs } from './motifs.mjs';
 import { common } from './work.mjs';
@@ -54,7 +55,8 @@ function introduce(d, pick, conflict) {
   return pick(voice[d.opening]);
 }
 
-export function render(d) {
+export function render(d,variant=0) {
+  if(d.scenes)return narrate(d,variant);
   const { person, source, clarity, events, state } = d;
   const { history, relationships, memories, trade } = person;
   const event = history[source];

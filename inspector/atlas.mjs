@@ -1,3 +1,4 @@
+import { dateOf } from '../engine/calendar.mjs';
 import { relief } from './relief.mjs';
 import { portrait } from './portrait.mjs';
 import { neighbours, resident } from '../engine/inhabitants.mjs';
@@ -42,22 +43,33 @@ export function atlas(world,person,visit) {
     town.replaceChildren();
     add(town,'h3',t.name+' · '+t.size+' · '+r.culture).style.color=colors[t.realm];
     add(town,'p',[r.terrain,r.mix,'magic: '+r.magic,r.goods,r.technology+' (tier '+r.tier+')'].join(' · '));
+    if(t.population){
+      add(town,'p',[t.port?'Harbour':'Inland','Ruled by '+r.ruler,
+        t.damage?'Rebuilding':t.stock===0?'Famine':t.stock===1?'Low stores':'Provisioned'].join(' · '));
+    }
     add(town,'b','Residents');
     const people=add(town,'section','');
-    let ids=neighbours(world,id,person.personSeed);
+    let ids=t.population??neighbours(world,id,person.personSeed);
     if(!ids.length) ids=neighbours(world,id,0);
     for(const seed of ids){
-      const p=resident(world,seed);
-      const button=add(people,'button',p.name+' · '+p.trade);
+      const p=world.people?.[seed]??resident(world,seed);
+      const button=add(people,'button',p.name+' · '+(p.age<18?'age '+p.age:p.trade));
       const face=document.createElement('canvas');
       face.className='portrait';
       portrait(face,p);
       button.prepend(face);
-      button.disabled=seed===person.personSeed;
+      button.disabled=seed===person.personSeed||p.age<18;
       button.onclick=()=>{dialog.close();visit(seed)};
     }
     add(town,'b','Chronicle');
-    for(const h of t.history)add(town,'div',h.year+' · '+h.fact);
+    const history=[...t.history].reverse();
+    const label=h=>(h.night===undefined?h.year:dateOf(h.night))+' · '+h.fact;
+    for(const h of history.slice(0,8))add(town,'div',label(h));
+    if(history.length>8){
+      const earlier=add(town,'details','');
+      add(earlier,'summary','Earlier years');
+      for(const h of history.slice(8))add(earlier,'div',label(h));
+    }
     add(town,'p',t.event.custom);
     add(town,'b',f.name);
     add(town,'p',f.myth+' The faithful '+f.rite+'. The '+f.sect+' teach that '+f.dissent+'.');

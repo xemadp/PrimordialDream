@@ -1,5 +1,6 @@
+import { country } from './country.mjs';
 // Fixed-resolution pixel scenery. No clock or engine random stream.
-export function paint(canvas, seed=0) {
+export function paint(canvas, seed=0, culture) {
   const bg=canvas.id==='sky';
   const w=canvas.width=bg ? Math.min(960,Math.ceil(innerWidth/2)) : 188;
   const h=canvas.height=bg ? Math.min(640,Math.ceil(innerHeight/2)) : 152;
@@ -25,6 +26,7 @@ export function paint(canvas, seed=0) {
       ctx.fillRect(x+i,y+j,1,1);
     }
   }
+  if(!bg&&culture)return country(culture,rect,grad,moon,c,rand);
   if(bg){
     moon(document.getElementById('crescent').getContext('2d'),30,32,28,true);
     const eye=document.getElementById('seal').getContext('2d');

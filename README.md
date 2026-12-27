@@ -10,9 +10,11 @@ In Skarngarh, someone stamped a black hand on every sack of grain the crown took
 
 PrimordialDream is a procedural archive of fictional lives. Each dream draws on what the sleeper has experienced or heard. A familiar voice, a debt or a feeling of guilt can lead from one memory into another.
 
-## Tonight’s sleeper
+## Selected Dreamer
 
-The archive opens on the same sleeper for everyone that day. A new reading appears at midnight UTC. Choose **Tonight’s sleeper** to find your way back.
+The world moves one night every 30 minutes. Its twelve months last 30 nights each. A year passes in seven and a half days. Everyone visiting at the same time sees the same **Selected Dreamer**.
+
+Use **− Year** and **+ Year** to follow a life. Children grow up, families change, and a storm at the harbour can empty a distant storehouse. If a sleeper has died, look for a link to their last night. **Present** brings the reading back to the current date.
 
 Read the dream first, then open **Behind the dream**. Follow a relationship into someone else’s dream, compare two accounts under **Shared event**, or open **Generation trace** to see how memories connected.
 
@@ -23,8 +25,9 @@ The **World map** shows six realms and 24 settlements. Follow roads across mount
 - **Another dream** keeps the same person and changes the dream.
 - **New person** moves on to another life.
 - **Random dream** picks another person and dream in this world.
-- **New world** changes the continent while keeping the person and dream numbers.
-- **Generate** opens the world, person and dream you specify. Leave World blank for older two-number readings.
+- **New world** changes the continent.
+- **Compare dreams** shows five readings, another telling of the first dream and recurring lines.
+- **Generate** opens a world, person and dream on the night you specify. Clear Night for the original archive or clear World for a two-number reading.
 
 Share the address after generating a dream to revisit those seeds. The same seeds replay within a version. As the world grows, older links may lead to different dreams.
 

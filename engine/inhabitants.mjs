@@ -37,7 +37,7 @@ export function resident(world,personSeed) {
   let work=occupation(pick,place,knowsMagic);
   if(personSeed%8===0) work={trade:town.event.trade,trace:town.event.image};
   if(personSeed%8===2) work={trade:realm.goods+' merchant',trace:'a ledger full of orders for '+realm.technology};
-  return {personSeed,worldSeed:world.worldSeed,townId:town.id,name,age,race,culture,place,knowsMagic,...work};
+  return {personSeed,gender:stream(world.worldSeed,personSeed,832)(['male','female']),worldSeed:world.worldSeed,townId:town.id,name,age,race,culture,place,knowsMagic,...work};
 }
 
 export function inhabitant(world,id) {
@@ -96,7 +96,7 @@ export function inhabitant(world,id) {
   const access=account?'told by '+relationships[0].name:'witnessed';
   const cause=history.length;
   record(p.age-world.year+e.year,0,kind,(account?'I kept picturing ':'I could still see ')+e.image+'. '+detail,
-    fact,{publicId:e.id,year:e.year,access,motive:motives[e.kind][account]});
+    fact,{publicId:e.id,crisis:e.kind,image:e.image,year:e.year,access,motive:motives[e.kind][account]});
   record(p.age-1,0,aftermath[e.kind][account],undefined,undefined,{cause});
   return prioritize(remember({...p,relationships},history,memories));
 }

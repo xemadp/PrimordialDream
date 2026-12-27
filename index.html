@@ -18,16 +18,18 @@
 <div class="rail">
 <section class="window explore">
 <h3>Explore</h3>
-<button id="tonight">Tonight’s sleeper</button>
+<button id="tonight">Selected Dreamer</button>
 <button type="button" id="another">Another dream</button>
 <button type="button" id="new">New person</button>
 <button id="surprise">Random dream</button>
 <button id="map">World map</button>
+<button id="compare">Compare dreams</button>
 <button id="nextWorld">New world</button>
 </section>
 <form class="window" id="seeds">
 <h3>Seeds</h3>
 <label>World<input aria-label="World seed" id="world" inputmode="numeric" placeholder="Legacy" pattern="[0-9]+" maxlength="10"></label>
+<label>Night<input aria-label="World night" id="night" inputmode="numeric" placeholder="Archive" pattern="[0-9]+" maxlength="6"></label>
 <label>Person<input aria-label="Person seed" id="person" inputmode="numeric" required pattern="[0-9]+" maxlength="10"></label>
 <label>Dream<input aria-label="Dream seed" id="seed" inputmode="numeric" required pattern="[0-9]+" maxlength="10"></label>
 <button class="gold">Generate</button>
@@ -38,6 +40,8 @@
 <div class="folio">
 <article class="window">
 <div class="row heading"><span id="number"></span><button id="copy" aria-label="Copy dream text" title="Copy dream text"><i data-icon="copy"></i></button></div>
+<div id="almanac"><span id="date"></span><div><button id="past">− Year</button><button id="now">Present</button><button id="future">+ Year</button></div></div>
+<div id="absence" role="status"></div>
 <canvas id="face" aria-label="Sleeper portrait"></canvas>
 <h2>Dream of <span id="name"></span></h2>
 <div id="bio"></div>

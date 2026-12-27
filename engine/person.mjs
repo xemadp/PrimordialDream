@@ -115,7 +115,7 @@ export function prioritize(p) {
     const [want, fear] = event.motive ?? pressures[event.kind];
     const feelings = p.relationships[event.tie].attitudes.find(a => a.source === source).feelings;
     const affinity = p.traits.filter(t => feelings.some(f => affinities[t].includes(f))).length;
-    const weight = 1 + (event.publicId ? 4 : 0) + affinity * 2 + (memory.clarity === 'vivid' ? 1 : 0)
+    const weight = 1 + (event.night!==undefined && memory.yearsAgo<=2 ? 6 : 0) + (event.publicId ? 4 : 0) + affinity * 2 + (memory.clarity === 'vivid' ? 1 : 0)
       + (memory.yearsAgo <= 3 ? 2 : 0) + Math.min(3, Math.floor(p.emotions[feelings[0]].strength / 3));
     return { source, want, fear, feelings: [...feelings], weight };
   });

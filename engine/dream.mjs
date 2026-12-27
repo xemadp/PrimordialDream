@@ -1,3 +1,5 @@
+import { snapshot, biographyAt } from './chronicle.mjs';
+import { dreamScenes } from './scenes.mjs';
 import { associations } from './associations.mjs';
 import { continent, collectiveOmen } from './world.mjs';
 import { inhabitant } from './inhabitants.mjs';
@@ -67,11 +69,14 @@ export function simulate(person, pick, seed) {
 }
 
 export function dreamFor(person, seed) {
+  validateSeed(seed);
   const omen=person.worldSeed===undefined?null:collectiveOmen(person.worldSeed,seed);
+  if(person.night!==undefined)return {...dreamScenes(person,seed),...(omen?{omen}:{})};
   return { ...(omen ? {omen} : {}), seed: validateSeed(seed), ...simulate(person, picker((seed ^ 0x9e3779b9) >>> 0), seed) };
 }
 
-export function generate(seed, personSeed = personFor(seed), worldSeed) {
+export function generate(seed, personSeed = personFor(seed), worldSeed, night) {
+  if(night!==undefined)return dreamFor(biographyAt(snapshot(worldSeed,night),personSeed),seed);
   if(worldSeed!==undefined) return dreamFor(inhabitant(continent(worldSeed),personSeed),seed);
   return dreamFor(life(personSeed), seed);
 }

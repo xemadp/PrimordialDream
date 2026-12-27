@@ -132,3 +132,11 @@ select,textarea,legend{margin:7px 0}
 #terrain button[data-capital=true]::before{width:18px;height:14px;clip-path:polygon(0 0,20% 0,20% 35%,40% 35%,40% 0,60% 0,60% 35%,80% 35%,80% 0,100% 0,100% 100%,0 100%)}
 .legend{display:flex;flex-wrap:wrap;gap:4px 18px;font:19px var(--pixel);color:#e6c6a9;padding:8px 0;border-bottom:1px solid var(--line)}
 .legend span:nth-child(4){color:#71c9ef}
+#almanac{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;color:#efc99c;font:21px var(--pixel);border-block:1px solid var(--line);margin:8px 0}
+#almanac div{display:flex}
+#almanac button{font-size:19px;padding:6px}
+#almanac button:disabled{opacity:.45}
+#town details{width:100%}
+#entries p{white-space:pre-line}
+#absence:not(:empty){padding:8px;color:#ffd9bc;background:#21132c;font:16px/1.5 var(--reading)}
+#absence button{font-size:20px}

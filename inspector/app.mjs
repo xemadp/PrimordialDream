@@ -1,3 +1,5 @@
+import { snapshot, biographyAt } from '../engine/chronicle.mjs';
+import { currentNight, dateOf, days, selected } from '../engine/calendar.mjs';
 import { portrait } from './portrait.mjs';
 import { atlas } from './atlas.mjs';
 import { continent } from '../engine/world.mjs';
@@ -57,37 +59,65 @@ function inspect(d){
     [p.name+', '+p.age,p.race+' · '+p.trade+' · '+p.means+'\nLives in '+p.home],
     ['Traits',p.traits.join(' · ')],
     [p.place.faith,p.belief+'\n'+p.place.creed],
+    ...(p.worship?[[p.worship.congregation,p.god+' · '+p.worship.shrine+'\nVow · '+p.worship.vow+'\nTaboo · '+p.worship.taboo],
+      [p.district,p.port?'Harbour district':'Inland district']]:[]),
     ['Local magic',p.place.magic],
     [p.place.town,p.place.size+' · '+p.place.culture+'\n'+p.place.custom],
   ]);
-  if(world){
+  if(d.scenes){
+    const t=world.towns[p.townId];
+    section('Chronicle','star',[
+      [dateOf(world.night),t.name+' · '+world.realms[t.realm].ruler+' rules here'],
+      ...t.history.slice(-12).reverse().map(e=>[e.night===undefined?String(e.year):dateOf(e.night),e.fact])
+    ]);
+  }
+  if(world&&p.history.some(e=>e.publicId)){
     const e=p.history.find(e=>e.publicId);
     const town=world.towns[p.townId];
     const sibling=p.relationships[0];
-    const other=inhabitant(world,sibling.personSeed);
+    const relative=world.people?.[sibling.personSeed];
+    const last=relative?.death?relative.death.night-1:world.night;
+    const past=last>=0&&last!==world.night?snapshot(world.worldSeed,last):world;
+    const other=last===undefined?inhabitant(world,sibling.personSeed):
+      last<0?null:biographyAt(past,sibling.personSeed);
     function perspective(person){
       for(let seed=0;seed<128;seed++){
         const reading=dreamFor(person,seed);
-        if(person.history[reading.source].publicId===e.publicId && reading.clarity!=='oblique')
-          return {label:'Read '+person.name+'’s dream · '+seed,run:()=>show(person.personSeed,seed)};
+        if(person.history[reading.source].publicId===e.publicId && reading.clarity!=='oblique' && reading.form!=='fragment')
+          return {label:'Read '+person.name+'’s dream · '+seed,run:()=>show(person.personSeed,seed,true,world.worldSeed,person.night??'')};
       }
     }
     section('Shared event','star',[
       [world.name+' · '+town.name+' · '+e.year,town.event.fact+' — '+town.event.institution],
-      ...[p,other].map(person=>{
+      ...[p,other].filter(Boolean).map(person=>{
         const memory=person.history.find(h=>h.publicId===e.publicId);
         return [person.name+' · '+memory.access,memory.fact,perspective(person)];
       }),
     ]);
   }
+  function visitAction(r){
+    if(!d.scenes||r.status==='alive')return {label:'Visit '+r.name,run:()=>show(r.personSeed,d.seed)};
+    if(r.death&&r.death.night>0&&r.age>=18&&r.death.night-1-world.people[r.personSeed].born>=18*days)
+      return {label:'Last night · '+r.name,run:()=>show(r.personSeed,d.seed,true,world.worldSeed,r.death.night-1)};
+  }
   section('Relationships','links',p.relationships.map(r=>[r.name+' · '+r.role,
-    r.race+' · '+r.status+' · '+r.culture+'\n'+r.attitudes.map(a=>'Age '+p.history[a.source].age+' · '+a.feelings.join(', ')).join('\n'),world && {label:'Visit '+r.name,run:()=>show(r.personSeed,d.seed)}]));
-  section('Life history','history',p.history.map(e=>[ref(e.id)+mark(e.id),e.fact+(e.access?' · '+e.year+' · '+e.access:'')+(e.cause==null?'':'\nAfter '+p.history[e.cause].fact)]));
+    [r.gender,r.race].filter(Boolean).join(' · ')+' · '+r.status+' · '+r.culture+'\n'+r.attitudes.map(a=>'Age '+p.history[a.source].age+' · '+a.feelings.join(', ')).join('\n'),world && visitAction(r)]));
+  section('Life history','history',p.history.map(e=>[ref(e.id)+mark(e.id),e.fact+(e.night===undefined?'':' · '+dateOf(e.night))+(e.access?' · '+e.year+' · '+e.access:'')+(e.cause==null?'':'\nAfter '+p.history[e.cause].fact)]));
   section('Memories','eye',p.memories.map(m=>[ref(m.source)+mark(m.source),m.detail+'\n'+m.clarity]));
   section('Emotional landscape','heart',Object.entries(p.emotions).sort((a,b)=>b[1].strength-a[1].strength)
     .map(([f,v])=>[f+' · strength '+v.strength,v.sources.map(i=>ref(i)+' · '+p.history[i].fact).join('\n')]));
   section('Unresolved conflicts','conflict',p.conflicts.map(c=>[ref(c.source)+mark(c.source),
     'Want to '+c.want+'\nFear of '+c.fear+'\n'+c.feelings.join(' · ')+' · weight '+c.weight]));
+  if(d.scenes){
+    section('Generation trace','trace',[
+      [d.form+' · '+d.style,d.perspective+' · '+d.tense+' · '+d.voice.rhythm+' · '+d.clarity],
+      ...d.scenes.map((s,i)=>['Scene '+(i+1)+' · '+ref(s.id),
+        [s.location,s.feeling+' · '+s.via,s.object+' → '+s.change+' → '+s.residue,
+        s.lapse?'Gap in recall':'',s.dialogue.length?s.dialogue.length+' spoken lines':''].filter(Boolean).join('\n')]),
+      ...(d.omen?[['Collective dream',d.omen]]:[])
+    ]);
+    return;
+  }
   const {possible,feeling,route}=d.state;
   const state={possible,feeling,route};
   const action=e=>e.action+(e.encounter?' → '+e.encounter:'');
@@ -127,55 +157,116 @@ function persist(){
 function valid(value){
   return /^[0-9]{1,10}$/.test(value) && Number(value)<=4294967295;
 }
-function show(person,seed,push=true,land=world?.worldSeed??''){
-  if(!valid(person)||!valid(seed)||(land!==''&&!valid(land))){
-    $('error').textContent='Enter whole numbers between 0 and 4294967295 for each seed.';
-    return;
+function show(person,seed,push=true,land=world?.worldSeed??'',night=world?.night??''){
+  const dated=land!==''&&night!=='';
+  if(!valid(person)||!valid(seed)||(land!==''&&!valid(land))||(dated&&(!valid(night)||Number(night)>360000))){
+    $('error').textContent='Use whole numbers up to 4294967295. Night runs from 0 to 360000.';
+    return false;
   }
+  const when=dated?Number(night):undefined;
+  let next=world;
+  if(land==='')next=undefined;
+  else if(world?.worldSeed!==Number(land)||world?.night!==when)
+    next=dated?snapshot(Number(land),when):continent(Number(land));
+  if(dated){
+    const row=next.people[Number(person)];
+    if(!row||row.death||row.age<18){
+      $('error').textContent=(row?.death?'Died on '+dateOf(row.death.night)+'. ':'No adult record on this night. ')+
+        'Try person '+selected(next)+' or clear Night for the archive.';
+      return false;
+    }
+  }
+  world=next;
   $('error').textContent='';
-  if(land==='')world=undefined;
-  else if(world?.worldSeed!==Number(land))world=continent(Number(land));
+  $('absence').replaceChildren();
   $('world').value=land;
+  $('night').value=when??'';
   $('map').hidden=!world;
-  d=world?dreamFor(inhabitant(world,Number(person)),Number(seed)):generate(Number(seed),Number(person));
+  $('compare').hidden=!dated;
+  $('almanac').hidden=!world;
+  $('date').textContent=dated?dateOf(when)+' · Night '+when:'Archive · 461';
+  $('past').disabled=!dated||when<days;
+  $('future').disabled=!dated||when>360000-days;
+  d=dated?dreamFor(biographyAt(world,Number(person)),Number(seed)):
+    world?dreamFor(inhabitant(world,Number(person)),Number(seed)):generate(Number(seed),Number(person));
   const p=d.person;
-  key=(world?world.worldSeed+'-':'')+p.personSeed+'-'+d.seed;
+  key=[world?.worldSeed,p.personSeed,d.seed,when].filter(v=>v!==undefined).join('-');
   $('person').value=p.personSeed;
   $('seed').value=d.seed;
   $('name').textContent=p.name;
-  $('bio').textContent=[p.age+' years old',p.race,p.trade,p.place.town].join('  ·  ');
+  $('bio').textContent=[p.age+' years old',p.gender,p.race,p.trade,p.place.town].filter(Boolean).join('  ·  ');
   portrait($('face'),p);
-  $('number').textContent=(key===daily().join('-')?'Tonight’s dream #':'Dream entry #')+d.seed;
+  $('number').textContent=(dated&&Number(land)===42&&when===currentNight(Date.now())&&selected(world)===p.personSeed&&d.seed===when?'Selected Dreamer · #':'Dream entry #')+d.seed;
   $('prose').textContent=render(d);
   recent=[{key,name:p.name,prose:render(d)},...recent.filter(e=>e.key!==key)].slice(0,40);
   if(push && location.hash!=='#'+key) location.hash=key;
   inspect(d);
-  paint($('isle'),p.personSeed);
+  paint($('isle'),p.personSeed,p.place.culture);
   sync();
+  return true;
 }
 function restore(parts,push){
-  show(parts.at(-2),parts.at(-1),push,parts.length===3?parts[0]:'');
+  return parts.length===2?show(parts[0],parts[1],push,'',''):
+    show(parts[1],parts[2],push,parts[0],parts[3]??'');
 }
-function daily(){
-  const day=Math.floor(Date.now()/86400000);
-  return [42,Math.imul(day,73) & 255,day>>>0];
+function featured(){
+  const night=currentNight(Date.now());
+  const live=world?.worldSeed===42&&world?.night===night?world:snapshot(42,night);
+  show(selected(live),night,false,42,night);
 }
-$('tonight').onclick=()=>restore(daily(),true);
+$('tonight').onclick=()=>{
+  if(location.hash)history.pushState(null,'',location.pathname+location.search);
+  featured();
+};
 function navigate(){
   $('atlas').close();
   const pair=location.hash.slice(1).split('-');
-  if([2,3].includes(pair.length) && pair.every(valid)) restore(pair,false);
-  else {
-    restore(daily(),false);
-    if(location.hash) $('error').textContent='Invalid seed link. Showing tonight’s dream.';
+  if([2,3,4].includes(pair.length)&&pair.every(valid)&&restore(pair,false))return;
+  featured();
+  if(location.hash)$('error').textContent='Unavailable reading. Showing the Selected Dreamer.';
+}
+window.onhashchange=()=>{if(location.hash!=='#'+key)navigate()};
+setInterval(()=>{
+  if(!location.hash&&world?.night!==currentNight(Date.now())&&!modal.open&&!$('atlas').open&&!$('seeds').contains(document.activeElement))
+    featured();
+},15000);
+$('seeds').onsubmit=e=>{e.preventDefault();show($('person').value,$('seed').value,true,$('world').value,$('night').value)};
+$('map').onclick=()=>atlas(world,d.person,id=>show(id,d.seed));
+function travel(land,night){
+  const next=snapshot(land,night);
+  const row=next.people[d.person.personSeed];
+  const same=row&&!row.death&&row.age>=18;
+  const kin=row?[row.spouse,...row.children,...row.parents,row.personSeed<192?row.personSeed^1:null]
+    .map(id=>next.people[id]).find(q=>q&&!q.death&&q.age>=18):null;
+  const id=same?row.personSeed:kin?.personSeed??selected(next);
+  const oldSeed=d.seed;
+  show(id,oldSeed,true,land,night);
+  if(!same){
+    const box=$('absence');
+    if(row?.death){
+      box.textContent=row.name+' died on '+dateOf(row.death.night)+' · '+row.death.reason+'. '+(kin?'Reading a relative’s dream.':'');
+      if(row.death.night>0&&row.death.night-1-row.born>=18*days)
+        add(box,'button','Last night of '+row.name).onclick=()=>show(row.personSeed,oldSeed,true,land,row.death.night-1);
+    }else box.textContent='No adult record here. Showing a living dreamer.';
   }
 }
-window.onhashchange=()=>{if(location.hash!=='#'+key) navigate()};
-$('seeds').onsubmit=e=>{e.preventDefault();show($('person').value,$('seed').value,true,$('world').value)};
-$('map').onclick=()=>atlas(world,d.person,id=>show(id,d.seed));
-$('nextWorld').onclick=()=>show(d.person.personSeed,d.seed,true,((world?.worldSeed??41)+1)>>>0);;
+$('past').onclick=()=>travel(world.worldSeed,world.night-days);
+$('future').onclick=()=>travel(world.worldSeed,world.night+days);
+$('now').onclick=()=>travel(world.worldSeed,currentNight(Date.now()));
+$('nextWorld').onclick=()=>{
+  const land=((world?.worldSeed??41)+1)>>>0;
+  if(d.scenes)travel(land,world.night);
+  else show(d.person.personSeed,d.seed,true,land);
+};
 $('another').onclick=()=>show(d.person.personSeed,(d.seed+1)>>>0);
-$('new').onclick=()=>show((d.person.personSeed+1)>>>0,(d.seed+1)>>>0);
+function adults(){
+  return world.people.filter(p=>p&&!p.death&&p.age>=18).map(p=>p.personSeed);
+}
+$('new').onclick=()=>{
+  const id=d.person.personSeed;
+  const ids=d.scenes?adults():[];
+  show(d.scenes?ids[(ids.indexOf(id)+1)%ids.length]:(id+1)>>>0,(d.seed+1)>>>0);
+};
 $('copy').onclick=async()=>{
   try{await navigator.clipboard.writeText(render(d));notify('Dream text copied');}
   catch{const range=document.createRange();range.selectNodeContents($('prose'));getSelection().removeAllRanges();getSelection().addRange(range);notify('Text selected. Use your device’s Copy command.');}
@@ -212,7 +303,7 @@ function list(saved){
   for(const entry of records){
     const line=add(box,'p','');
     const parts=entry.key.split('-');
-    add(line,'b',entry.name+(parts.length===3?' · World '+parts[0]:'')+' · Person '+parts.at(-2)+' · Dream '+parts.at(-1));
+    add(line,'b',entry.name+(parts.length>=3?' · World '+parts[0]+(parts.length===4?' · '+dateOf(Number(parts[3])):''):'')+' · Person '+parts[parts.length===2?0:1]+' · Dream '+parts[parts.length===2?1:2]);
     line.append(entry.prose);
     const r=entry.review;
     if(r){add(line,'b',[r.rating,...r.tags].join(' · '));line.append(r.note);}
@@ -244,7 +335,29 @@ $('notes').onsubmit=e=>{
 };
 $('surprise').onclick=()=>{
   const [person,seed]=crypto.getRandomValues(new Uint32Array(2));
-  show(person,seed);
+  const pool=d.scenes?adults():[];
+  show(d.scenes?pool[person%pool.length]:person,seed);
+};
+$('compare').onclick=()=>{
+  open(d.person.name+' · '+dateOf(world.night));
+  const box=$('entries');
+  add(box,'b','Same dream · another telling');
+  add(box,'p',render(d,193));
+  const sentences=new Map();
+  for(let i=0;i<5;i++){
+    const seed=(d.seed+i)>>>0;
+    const reading=dreamFor(d.person,seed);
+    const text=render(reading);
+    add(box,'b','№ '+seed+' · '+reading.form+' · '+reading.style);
+    add(box,'p',text);
+    for(const sentence of text.split(/[.!?]\s+/)){
+      const line=sentence.trim();
+      if(line.length>15)sentences.set(line,(sentences.get(line)??0)+1);
+    }
+    add(box,'button','Open dream').onclick=()=>{modal.close();show(d.person.personSeed,seed)};
+  }
+  add(box,'b','Repeated lines');
+  add(box,'p',[...sentences].filter(([,n])=>n>1).map(([line,n])=>n+' × '+line).join('\n')||'None');
 };
 navigate();
 paint($('sky'));

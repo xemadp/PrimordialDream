@@ -1,3 +1,4 @@
+import { portrait } from './portrait.mjs';
 import { atlas } from './atlas.mjs';
 import { continent } from '../engine/world.mjs';
 import { inhabitant } from '../engine/inhabitants.mjs';
@@ -91,6 +92,9 @@ function inspect(d){
   const state={possible,feeling,route};
   const action=e=>e.action+(e.encounter?' → '+e.encounter:'');
   section('Generation trace','trace',[
+    ...(d.path ? [['Telling',d.path.form], ...d.path.links.map(link=>[
+      ref(link.source)+' · '+link.via,p.memories.find(m=>m.source===link.source).detail
+    ])] : []),
     ['Source · '+ref(d.source),p.history[d.source].fact+'\n'+feeling+' · '+d.clarity+'\nOpening · '+d.opening+'\nRoute · '+route],
     ...(d.omen?[['Collective dream',d.omen]]:[]),
     ...d.events.map(({action:name,...effects},i)=>{
@@ -140,7 +144,8 @@ function show(person,seed,push=true,land=world?.worldSeed??''){
   $('seed').value=d.seed;
   $('name').textContent=p.name;
   $('bio').textContent=[p.age+' years old',p.race,p.trade,p.place.town].join('  ·  ');
-  $('number').textContent='Dream entry #'+d.seed;
+  portrait($('face'),p);
+  $('number').textContent=(key===daily().join('-')?'Tonight’s dream #':'Dream entry #')+d.seed;
   $('prose').textContent=render(d);
   recent=[{key,name:p.name,prose:render(d)},...recent.filter(e=>e.key!==key)].slice(0,40);
   if(push && location.hash!=='#'+key) location.hash=key;
@@ -151,13 +156,18 @@ function show(person,seed,push=true,land=world?.worldSeed??''){
 function restore(parts,push){
   show(parts.at(-2),parts.at(-1),push,parts.length===3?parts[0]:'');
 }
+function daily(){
+  const day=Math.floor(Date.now()/86400000);
+  return [42,Math.imul(day,73) & 255,day>>>0];
+}
+$('tonight').onclick=()=>restore(daily(),true);
 function navigate(){
   $('atlas').close();
   const pair=location.hash.slice(1).split('-');
   if([2,3].includes(pair.length) && pair.every(valid)) restore(pair,false);
   else {
-    show(6,6,false,42);
-    if(location.hash) $('error').textContent='Invalid seed link. Showing the example dream.';
+    restore(daily(),false);
+    if(location.hash) $('error').textContent='Invalid seed link. Showing tonight’s dream.';
   }
 }
 window.onhashchange=()=>{if(location.hash!=='#'+key) navigate()};
@@ -177,7 +187,7 @@ function download(data,name){
 }
 $('export').onclick=()=>download({dream:d,prose:render(d),review:journal[key]?.review},'dream-'+key);
 function save(review){
-  journal[key]={key,name:d.person.name,prose:render(d),review};
+  journal[key]={key,name:d.person.name,prose:render(d),...journal[key],review};
   persist();
 }
 $('save').onclick=()=>{if(journal[key]) list(true);else save()};

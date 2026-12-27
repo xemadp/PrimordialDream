@@ -1,3 +1,5 @@
+import { relief } from './relief.mjs';
+import { portrait } from './portrait.mjs';
 import { neighbours, resident } from '../engine/inhabitants.mjs';
 
 const colors=['#ffc190','#aad5ff','#e599b2','#99e4ce','#ffe593','#d5a5ff'];
@@ -8,13 +10,13 @@ export function atlas(world,person,visit) {
   document.getElementById('land').textContent=world.name+' · Year '+world.year+' · '+world.climate;
   document.getElementById('leave').onclick=()=>dialog.close();
   const svg=terrain.querySelector('svg');
-  terrain.replaceChildren(svg);
+  terrain.replaceChildren(relief(world,colors),svg);
   svg.replaceChildren();
   for(const road of world.roads){
     const from=world.towns[road.a],to=world.towns[road.b];
     const line=document.createElementNS(svg.namespaceURI,'line');
     for(const [key,value] of Object.entries({x1:from.x,y1:from.y,x2:to.x,y2:to.y,
-      stroke:road.mode==='local'?colors[from.realm]:'#ccc','stroke-dasharray':road.mode==='local'?'none':'5 5'}))
+      'stroke-width':2,stroke:road.mode==='local'?colors[from.realm]:'#fff','stroke-dasharray':road.mode==='local'?'none':'5 5'}))
       line.setAttribute(key,value);
     svg.append(line);
   }
@@ -29,6 +31,7 @@ export function atlas(world,person,visit) {
     pin.style.left=t.x/7.2+'%';
     pin.style.top=t.y/3.8+'%';
     pin.style.color=colors[t.realm];
+    pin.dataset.capital=t.size==='capital';
     pin.onclick=()=>select(t.id);
     return pin;
   });
@@ -45,6 +48,10 @@ export function atlas(world,person,visit) {
     for(const seed of ids){
       const p=resident(world,seed);
       const button=add(people,'button',p.name+' · '+p.trade);
+      const face=document.createElement('canvas');
+      face.className='portrait';
+      portrait(face,p);
+      button.prepend(face);
       button.disabled=seed===person.personSeed;
       button.onclick=()=>{dialog.close();visit(seed)};
     }

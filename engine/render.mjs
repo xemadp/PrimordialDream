@@ -78,9 +78,74 @@ export function render(d) {
     }
     return lines[e.action](role,trade);
   }
+  if (d.path && d.path.form !== 'single') return tell(d, scene, detail, name, describe, pick);
   const transition = events.findIndex(e => e.change);
   const fragments = [scene,...events.map(describe)].filter(Boolean);
   if(d.omen) fragments.push(d.omen);
   if (transition < 0 || !scene) return fragments.join(' ');
   return [fragments.slice(0,transition+1).join(' '),fragments.slice(transition+1).join(' ')].join('\n\n');
+}
+
+const visions = {
+  pulse:'The wood of the bed was alive. Every third heartbeat went missing.',
+  distance:'There was a field growing between us. Another sprang up each time I moved.',
+  summer:'People were swimming in the hollow of my hand. It was still summer there.',
+  ink:'A name was coming up through the skin of my arm, one swollen letter at a time.',
+  hands:'I was holding a cup in someone else’s hands.',
+  thread:'A red thread had grown through the skin of my ankle. Someone was pulling at the other end.',
+  echo:'Someone at the bottom of the well had the voice I lost at eight.',
+  tide:'I could tell by the tide when the sleeper beside me drew breath.',
+  shadow:'My shadow was standing on the other side of the room.',
+  mask:'Inside the bowl of a spoon I wore a face that kept slipping off.',
+  ash:'A little person made of ash was taking shape on the sill.',
+  gold:'The coins on the table were all the same person growing old.',
+  sky:'The sky hung so low I could read the handwriting on it.'
+};
+
+const returns = {
+  pulse:'In the morning light the bed was empty. Something under the floor was counting.',
+  distance:'When I looked down, the whole distance lay folded in my shoe.',
+  summer:'There was a little winter left under each nail.',
+  ink:'By then I could read the name through my clothes.',
+  hands:'On the latch, two sets of fingerprints. Both mine.',
+  thread:'The seam of my coat had begun to bleed.',
+  echo:'Someone behind my teeth was learning to speak.',
+  tide:'At low tide my pillow was covered in shells.',
+  shadow:'At noon there were two dark places at my feet.',
+  mask:'My face was still warm on the other side.',
+  ash:'A grey thumbprint appeared on the inside of the glass.',
+  gold:'There was one coin left. On both sides, the back of a head.',
+  sky:'A scrap of blue caught in my collar and sang.'
+};
+
+function tell(d, scene, detail, name, describe, pick) {
+  const {person, path, state} = d;
+  const fragments = [];
+  let previous = person.history[d.source];
+  for (const link of path.links) {
+    const next = person.history[link.source];
+    const memory = person.memories.find(m => m.source === next.id);
+    const bridge = link.via === 'consequence'
+      ? (next.age > previous.age ? 'After that, time went by in a rush.' : 'It was before all that.')
+      : link.via === 'person'
+        ? pick(['The years slipped out of order.', 'The light changed around us.', 'I knew that silence.'])
+        : pick(['I knew the feeling from somewhere.', 'I had felt it once before.']);
+    fragments.push(bridge, memory.detail);
+    previous = next;
+  }
+  const [approach, change, ending] = d.events.slice(1).map(describe);
+  const memory = [detail, ...fragments].join(' ');
+  const recognition = pick(['Only then did I know who it was. ', 'It came to me all at once. ', 'I could say the name again. ']) + name + '.';
+  const veiled = text => text.replaceAll(name, 'someone').replaceAll('my '+person.relationships[person.history[d.source].tie].role, 'the stranger');
+  let parts;
+  if (path.form === 'impossible') {
+    const vision = state.route === 'door' ? change : pick([change, visions[state.change]]);
+    parts = [[vision, ending], [memory]];
+  } else if (path.form === 'recognition') {
+    parts = [[memory, veiled(approach)], [veiled(change), recognition, ending]];
+  } else {
+    parts = [[scene, memory, approach], [change, ending, returns[state.change]]];
+  }
+  if (d.omen) parts[1].push(d.omen);
+  return parts.map(part => part.filter(Boolean).join(' ')).join('\n\n');
 }

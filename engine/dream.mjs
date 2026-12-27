@@ -1,3 +1,4 @@
+import { associations } from './associations.mjs';
 import { continent, collectiveOmen } from './world.mjs';
 import { inhabitant } from './inhabitants.mjs';
 import { motifs } from './motifs.mjs';
@@ -39,10 +40,16 @@ export function choices(s) {
     .map(change => ({ action: change, change }));
 }
 
-export function simulate(person, pick) {
+export function simulate(person, pick, seed) {
   const conflict = pick(person.conflicts.flatMap(c => Array(c.weight).fill(c)));
   const event = person.history[conflict.source];
+  const path = person.worldSeed === undefined || seed === undefined ? null : associations(person, conflict.source, seed);
   const possible = pressures[event.kind].slice(2);
+  if (path?.links.length) {
+    const shared = possible.filter(type => path.echoes.includes(type));
+    if (shared.length) possible.splice(0, possible.length, ...shared);
+    else if (path.form !== 'impossible') possible.push(...path.echoes);
+  }
   const clarity = pick(['suggestive','suggestive','suggestive','direct','oblique']);
   const opening = pick(['room','home','trade','custom','pressure','trait','memory','street']);
   const route = possible.every(type => endings[type]) && pick([true,false,false]) ? 'door' : 'encounter';
@@ -56,12 +63,12 @@ export function simulate(person, pick) {
     const { action, ...effects } = next;
     state = { ...state, ...effects };
   }
-  return { person, opening, source: conflict.source, clarity, events, state };
+  return { ...(path && {path}), person, opening, source: conflict.source, clarity, events, state };
 }
 
 export function dreamFor(person, seed) {
   const omen=person.worldSeed===undefined?null:collectiveOmen(person.worldSeed,seed);
-  return { ...(omen ? {omen} : {}), seed: validateSeed(seed), ...simulate(person, picker((seed ^ 0x9e3779b9) >>> 0)) };
+  return { ...(omen ? {omen} : {}), seed: validateSeed(seed), ...simulate(person, picker((seed ^ 0x9e3779b9) >>> 0), seed) };
 }
 
 export function generate(seed, personSeed = personFor(seed), worldSeed) {

@@ -61,6 +61,8 @@ export const pressures = {
 // wish, cost, compatible transformations.
 export const additions = { child: [], youth: [], adult: [], love: [] };
 const experiences = [
+ ['child','observance','kept the old household rite','', 'wonder duty','keep our rites alive','forgetting the words','echo thread'],
+ ['adult','spell','saw a spell worked for the first time','', 'wonder dread','learn the working','what the spell might cost','sky shadow'],
  ['child','kite','lost a kite','The string cut clean through the web of my thumb.','joy regret','feel the pull again','losing my grip','thread sky'],
  ['child','lost','got lost at market','Every coat was the right color from behind.','panic relief','be found','being left behind','distance shadow'],
  ['child','bath','learned to swim','I could still feel a hand beneath my ribs.','trust fear','float alone','sinking','tide hands'],

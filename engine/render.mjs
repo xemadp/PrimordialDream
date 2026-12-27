@@ -45,7 +45,7 @@ function introduce(d, pick, conflict) {
     room: [`The ${room} in ${town} again.`,`At first all I could see was the roof of the ${room}.`,`It was getting late in the ${room}.`,`There was no one in the ${room} but me.`],
     home: [`Home was still ${home}.`,`Back then I lived in ${home}.`,`I knew the way back to ${town} in my sleep.`,`It was the hour before dawn in ${town}.`],
     trade: [`What I remember best is ${trace}.`,`I was ${job} again, back in ${town}.`,`Somewhere in ${town} a voice was asking for the ${trade}.`,`I must have been at work. I remember ${trace}.`,`How many years had I been ${job} by then?`,`People in ${town} still called me the ${trade}.`],
-    custom: [custom,`That was the way of it in ${town}. ${custom}`,`I remembered an old custom. ${custom}`],
+    custom: [custom,...(place.faith ? [`In ${town} the elders taught us this. ${place.creed}`,place.magic] : []),`That was the way of it in ${town}. ${custom}`,`I remembered an old custom. ${custom}`],
     pressure: [`All I wanted was to ${want}.`,`I kept thinking about ${fear}.`,`There was still time to ${want}.`,`Even then I was afraid of ${fear}.`,`I wanted to ${want}. I couldn't say it aloud.`],
     trait: [`People said I was ${trait}. That night I believed them.`,`In ${town} I had a reputation for being ${trait}.`,`I was trying, for once, to be less ${trait}.`,`“Too ${trait},” they used to say of me.`],
     street: [`No one in the ${size} seemed to be awake.`,`It was market day in ${town}.`,`The whole ${size} smelled of rain.`,`I could see all of ${town} from where I stood.`],

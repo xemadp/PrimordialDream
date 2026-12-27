@@ -1,3 +1,4 @@
+import { regions } from './regions.mjs';
 // Each row pairs a family of goods with compatible jobs and a sensory trace.
 // Work titles use singular goods, e.g. "saddle stitcher".
 const rows = [
@@ -38,7 +39,13 @@ export const common = {
   blacksmith:'a hole burned through my shirt', messenger:'dust inside my mouth',
 };
 
-export function occupation(pick, favored) {
+export function occupation(pick, place) {
+  const { fields: favored, culture } = place;
+  if (pick([true,true,false,false,false])) {
+    const { crafts } = regions[culture];
+    const trade = pick(Object.keys(crafts));
+    return { trade, trace: crafts[trade] };
+  }
   if (pick([true,false,false,false])) {
     const trade = pick(Object.keys(common));
     return { trade, trace: common[trade] };
@@ -49,6 +56,6 @@ export function occupation(pick, favored) {
 }
 
 export function catalog() {
-  return new Set(Object.keys(common).concat(trades.flatMap(({goods,jobs}) =>
+  return new Set(Object.keys(common).concat(Object.values(regions).flatMap(r => Object.keys(r.crafts)), trades.flatMap(({goods,jobs}) =>
     goods.flatMap(good => jobs.map(job => good + ' ' + job)))));
 }

@@ -1,4 +1,4 @@
-import { homeland, localName, cultures } from './regions.mjs';
+import { homeland, localName, cultures, ancestry } from './regions.mjs';
 import { occupation } from './work.mjs';
 import { picker, validateSeed } from './random.mjs';
 import { pressures, incidents, affinities, families, ties, traits, mentors, additions } from './content.mjs';
@@ -8,6 +8,7 @@ export function identity(personSeed) {
   const pick = picker(personSeed);
   const place = homeland(pick);
   const used = new Set();
+  const race = ancestry(pick, place.culture);
   const name = localName(pick, place.culture, used);
   const age = pick(Array.from({length: 37}, (_,i) => 28 + i));
   const temperament = pick(traits);
@@ -20,17 +21,20 @@ export function identity(personSeed) {
     const other = localName(pick, culture, used);
     const seniority = id === 1 ? 16 : id !== 0 ? 0
       : role.startsWith('grand') ? 42 : role.startsWith('older') ? 4 : pick([20,25,30]);
-    return { id, role, culture, name: other, birthOffset: 0 - seniority, status: 'alive', attitudes: [] };
+    return { id, role, race: id === 0 ? race : ancestry(pick,culture), culture, name: other, birthOffset: 0 - seniority, status: 'alive', attitudes: [] };
   });
-  return { personSeed, name, age, relationships, place,
+  return { personSeed, name, race, age, relationships, place,
+    belief: pick(['observant','doubtful','devout','indifferent','lapsed']),
     traits: [temperament, pick(traits.filter(t => t !== temperament))],
-    ...occupation(pick, place.fields), means: pick(['in debt','barely fed','getting by','comfortable']),
+    ...occupation(pick, place), means: pick(['in debt','barely fed','getting by','comfortable']),
     home: pick(['a room behind the bakery','a tower with no roof','a house on the old road','a widow’s spare room','a courtyard full of cousins','a rented attic','a room above the stables','a house shared with two families']) };
 }
 
 
 function adultOptions(person, tie) {
   const pool = [...additions.adult,'burial','flight','refusal','betrayal','care','bread','pardon','festival','oath'];
+  if (person.belief === 'devout') pool.push('fast','pilgrim','rite');
+  if (person.belief === 'doubtful') pool.push('sign','decree','pilgrim');
   if (['in debt','barely fed'].includes(person.means)) pool.push('debt','refusal','bread');
   if (tie.role === 'former lover') return ['parting','invitation',...additions.love];
   return pool;
@@ -81,7 +85,7 @@ export function biography(personSeed) {
   }
   const memories = history.filter(e => e.id === 0 || e.id >= history.length-4 || pick([true,false]))
     .slice(-8).map(e => ({
-      source: e.id, detail: incidents[e.kind][1], yearsAgo: p.age - e.age,
+      source: e.id, detail: e.kind === 'spell' ? p.place.magic : e.kind === 'observance' ? p.place.custom : incidents[e.kind][1], yearsAgo: p.age - e.age,
       clarity: pick(['fragmentary','vivid','uncertain']),
     }));
   const emotions = {};

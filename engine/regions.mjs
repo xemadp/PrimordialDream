@@ -1,33 +1,77 @@
 import { names } from './names.mjs';
 
-// Invented customs, independent of the places where the given names were collected.
-const regions = {
-  Tides:['Brine Lorn Eel Rook Keld Gull Wren Salt North Dun','wick ness haven mouth ford bay reach cliff','river fish','net loft','We left a chair for the drowned.'],
-  Fens:['Veen Daal IJs Hout Meer Riet Elzen Veld Baar Oos','dam drecht veld meer burg beek wold dijk','loom river','sluice house','Every newborn had a second name for the water.'],
-  Embers:['Zora Vran Rad Bel Vel Dra Kral Dobr Mil Svit','grad ov ice ina ska nik ec any','iron glass','kiln yard','We buried the first coal of winter.'],
-  Orchards:['Mont Val Belle Rose Aube Verne Font Lune Clair Roux','cour ville val fleur bois elle mont fort','grove book','press room','An apple was cut for every year of exile.'],
-  Lagoons:['Ser Cala Ven Or Mar Bel Tre Cor Luc San','ano ena ella aria ino osa uta isca','glass ornament','mirror hall','On the last night of the year we turned every mirror to the wall.'],
-  Passes:['Ak Sar Tor Kuz Ay Kar Gül Bel Kır Yaz','kale dere han kaya göl oba taş hisar','hide stable','caravan yard','We paid the mountain a little salt to let us pass.'],
-  Wells:['Nur Mir Bek Zar Kum Oq Qor Tosh Yul Gul','kent boz qal’a soy tepa qum suv zor','loom stable','well court','My people kept the moon in a bowl of well water.'],
-  Monsoon:['Nal Sur Kam Dev Mad An Van Rat Pad Til','apur nagar pur giri van garh pati mala','herb shrine','rain pavilion','We floated our debts away on folded leaves.'],
-  Reeds:['Lam Hạ Tân Vân Bạch Hoa Minh Đông An Trúc','Hồ Sơn Khê Hải Lâm Phố Giang Bình Hà Châu','crop fish','reed shed','We tied a knot in the reed mat for each night away.'],
-  Straits:['Batu Pula Rawa Tana Ulu Sari Luma Wana Kuta Tira','sari lama raya baru jaya rim suk aji','river kitchen','stilt house','Even the boats wore mourning cloth.'],
-  Gold:['Kora Sene Bama Tano Nima Keta Salu Daro Yara Biri','ko ba da ma su la ne ri','ornament crop','assay house','A bride weighed her shadow against gold dust.'],
-  Indigo:['Ile Aro Omi Ise Oke Eri Ayo Ola Udo Awa','de mi ko sa gbe run la ke','loom clay','dye yard','At dusk we hid our hands from the blue spirits.'],
-  Grass:['Ama Ndu Luma Bhe Zala Mbu Khu Sila Moya Zwi','leni zini la mba lu ni nde tha','stable hide','cattle enclosure','The first milk went to the grass.'],
-  Mirrors:['Sol Luna Sierra Monte Rio Vera Las Piedra Santa Alto','Clara Verde Sal Alta Luz Oro Roja Negra','stone kitchen','salt court','We spoke the names of the missing into a copper cup.'],
-  Hearth:['Drav Zor Tir Bel Vuk Bor Cal Mir Dob Or','ica ava esti ovo ina is ara eni','wood light','charcoal shed','Each household lent its fire to the next.'],
-  Pines:['Tal Saar Nor Lum Kuus Ravn Sil Val Aas Koiv','la vik dal berg mo holm niemi järvi','wood book','smokehouse','In winter we sang to the ice before stepping out.'],
+// Each tradition supplies motifs for ordinary work, household rites and waking magic.
+export const regions = {
+  Azhravan: {
+    roots:'Zhar Khosh Nahr Zarv Shahv Miraz Vesh Nush Haft Kahr Dast Oshv Parz Tiraz Khorv Mehrak Shad Vard Sarv Azhar',
+    ends:'abad gerd dar anshahr rud dasht kadeh varan zamin azar shahr kuh',
+    majority:'human', fields:['loom','glass','grove','ornament'], room:'garden of wind towers',
+    faith:'The Lamps of Vahr', creed:'Every soul owes the sun a little fire.',
+    custom:'At the turning of the year we set seven mirrors beside the canal.',
+    magic:'In our quarter a flame carried in blue glass could find a buried spring.',
+    crafts:{'qanat surveyor':'a plumb line wet with spring water','rosewater distiller':'a copper still furred with petals','sunfire keeper':'blue glass hot against my ribs','star carpet weaver':'a knot for every star missing at dawn'},
+  },
+  'Suyun Reach': {
+    roots:'Luo Xin Yao Rui Shen Yue Lan Wei Qiu Shou Ran Jing Bai Xiang Miao Zhen Yaojin Fei Zhi Yun',
+    ends:'chuan qiao ling tai shan kou zhou jing gang yuan men ting',
+    majority:'human', fields:['paper','loom','river','clay'], room:'lacquered bell pavilion',
+    faith:'The Court of Returning Rain', creed:'Each river has a magistrate who keeps a record of the drowned.',
+    custom:'We floated petitions downstream in little boats of folded paper.',
+    magic:'The ink cranes on the shrine wall flew out at dusk to fetch the rain.',
+    crafts:{'rain seal carver':'a jade chip caught under my nail','river lock keeper':'the groan of the sluice chains','spirit ink grinder':'a black thumbprint that kept changing shape','silk reel tender':'a wheel turning in a mist of steam'},
+  },
+  Wychmere: {
+    roots:'Briar Thorn Wold Alder Wych Crow Wraith Dusk Flint Fell Barrow Bracken Ghost Hart Mist Red Hollow Fox Moss Cinder',
+    ends:'fen ford wick mere hollow stead watch bury weald bridge hallow dale',
+    majority:'human', fields:['book','shrine','grove','crop'], room:'abbey scriptorium',
+    faith:'The Vigil of the Hollow Saint', creed:'The dead keep watch until the last bell of winter.',
+    custom:'We left a loaf on the sill for the unburied.',
+    magic:'A chapel bell cast with grave silver could ring a ghost out of a house.',
+    crafts:{'relic illuminator':'a flake of gold leaf on my tongue','abbey miller':'flour in the cuffs of my habit','grave bell founder':'a ringing in my teeth','thorn warder':'a thorn growing through my glove'},
+  },
+  'Khordun Deeps': {
+    roots:'Khar Durn Grom Thrak Vorn Dreg Kheld Skald Dorn Hruk Brum Thund Kraz Olt Grum Mord Hall Ulm Krag Zhur',
+    ends:'drum gorn dur vek grim kon dum bar rak zam tor brunn',
+    majority:'dwarf', fields:['iron','stone','glass','wood'], room:'gallery of waterwheels',
+    faith:'The First Anvil', creed:'A well-made joint holds a fragment of the maker’s breath.',
+    custom:'When a smith died we stopped the great wheel for one whole turn.',
+    magic:'The runes under the furnace kept a coal alive beneath six feet of water.',
+    crafts:{'gear cutter':'a brass tooth in my apron','sluicewright':'a row of iron gates trembling under the river','trip hammer smith':'the thud of the water hammer under my heels','rune annealer':'letters burning red in a bar of iron','chain pump keeper':'a chain rattling up from the flooded levels','counterweight mason':'a stone hanging by a single rope'},
+  },
+  'Varkesh Marches': {
+    roots:'Krag Vark Draz Ulg Skarn Throk Kash Brak Gur Morg Kharv Rakh Urd Targ Ruz Ark Tharn Kurg Dorn Rosh',
+    ends:'garh kar dur zug var tor vesh mak gol zag tar kesh',
+    majority:'orc', fields:['iron','stable','hide','music'], room:'hall of captured banners',
+    faith:'The Oath of Nine Spears', creed:'A broken oath adds a year to the siege of the dead.',
+    custom:'Before a raid we braided the names of our prisoners into our reins.',
+    magic:'The hide drums could summon the footfalls of a regiment lost a century ago.',
+    crafts:{'siege winch turner':'a rope burn across my chest','oath drummer':'the skin of the drum beating back','warhorse farrier':'a horseshoe glowing on the anvil','banner mourner':'a mouth full of names I had to sing'},
+  },
+  Lethiriel: {
+    roots:'Ael Fael Ethil Ilun Thyr Vael Nym Leth Serin Ith Elun Lys Veyr Sael Aer Nyth Cael Lior Oth Syl',
+    ends:'lith vaen thir mire riel sil nael dor ith wen nor vel',
+    majority:'elf', fields:['herb','music','grove','book'], room:'hall of living roots',
+    faith:'The Orchard of Unspoken Names', creed:'The oldest trees remember the lives we never lived.',
+    custom:'We hung our milk teeth from the branches on silver thread.',
+    magic:'In the west grove a grafted branch could bear someone else’s memories.',
+    crafts:{'memory grafter':'a bud whispering under my palm','moon harp stringer':'a silver wire cutting into my thumb','moth shepherd':'pale dust in the seams of my coat','root singer':'a note so low I felt it through my feet'},
+  },
 };
 
 export const cultures = Object.keys(regions);
+export const ancestries = ['human','dwarf','elf','orc'];
+export function ancestry(pick,culture) {
+  return pick([0,1,2,3]) ? regions[culture].majority : pick(ancestries);
+}
+
 export function homeland(pick) {
   const culture = pick(cultures);
-  const [roots, ends, fields, room, custom] = regions[culture];
-  const join = ['Reeds','Mirrors'].includes(culture) ? ' ' : '';
-  const town = pick(roots.split(' ')) + join + pick(ends.split(' '));
+  const { roots, ends, fields, room, custom, magic, faith, creed } = regions[culture];
+  const root = pick(roots.split(' '));
+  const suffix = pick(ends.split(' ').filter(e => !root.toLowerCase().endsWith(e)));
+  const town = root + suffix;
   const size = pick(['village','market town','city','walled city','hamlet']);
-  return { culture, town, size, room, custom, fields: fields.split(' ') };
+  return { culture, town, size, room, custom, magic, faith, creed, fields: [...fields] };
 }
 
 export function localName(pick, culture, used) {

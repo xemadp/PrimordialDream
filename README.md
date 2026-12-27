@@ -25,4 +25,4 @@ The Dream Engine runs entirely in your browser. The archive is intended for adul
 
 ## Credits
 
-Given names are drawn from [Faker](https://github.com/faker-js/faker) under the MIT license. [Jersey 10](https://github.com/google/fonts/tree/main/ofl/jersey10) is by the Soft Type Project Authors and distributed under the SIL Open Font License.
+Names are assembled from original regional sound patterns. [Jersey 10](https://github.com/google/fonts/tree/main/ofl/jersey10) and [DotGothic16](https://github.com/fontworks-fonts/DotGothic16) are distributed under the SIL Open Font License.

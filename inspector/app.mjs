@@ -49,12 +49,14 @@ function inspect(d){
   const ref=id=>'Age '+p.history[id].age+' · '+who(p.history[id]);
   const mark=id=>id===d.source?' ✧ Selected':'';
   section('Biography','book',[
-    [p.name+', '+p.age,p.trade+' · '+p.means+'\nLives in '+p.home],
+    [p.name+', '+p.age,p.race+' · '+p.trade+' · '+p.means+'\nLives in '+p.home],
     ['Traits',p.traits.join(' · ')],
+    [p.place.faith,p.belief+'\n'+p.place.creed],
+    ['Local magic',p.place.magic],
     [p.place.town,p.place.size+' · '+p.place.culture+'\n'+p.place.custom],
   ]);
   section('Relationships','links',p.relationships.map(r=>[r.name+' · '+r.role,
-    r.status+' · '+r.culture+'\n'+r.attitudes.map(a=>'Age '+p.history[a.source].age+' · '+a.feelings.join(', ')).join('\n')]));
+    r.race+' · '+r.status+' · '+r.culture+'\n'+r.attitudes.map(a=>'Age '+p.history[a.source].age+' · '+a.feelings.join(', ')).join('\n')]));
   section('Life history','history',p.history.map(e=>[ref(e.id)+mark(e.id),e.fact+(e.cause==null?'':'\nAfter '+p.history[e.cause].fact)]));
   section('Memories','eye',p.memories.map(m=>[ref(m.source)+mark(m.source),m.detail+'\n'+m.clarity]));
   section('Emotional landscape','heart',Object.entries(p.emotions).sort((a,b)=>b[1].strength-a[1].strength)
@@ -107,7 +109,7 @@ function show(person,seed,push=true){
   $('person').value=p.personSeed;
   $('seed').value=d.seed;
   $('name').textContent=p.name;
-  $('bio').textContent=[p.age+' years old',p.trade,p.place.town].join('  ·  ');
+  $('bio').textContent=[p.age+' years old',p.race,p.trade,p.place.town].join('  ·  ');
   $('number').textContent='Dream entry #'+d.seed;
   $('prose').textContent=render(d);
   recent=[{key,name:p.name,prose:render(d)},...recent.filter(e=>e.key!==key)].slice(0,40);

@@ -70,7 +70,9 @@ export function dreamScenes(person,seed){
     const [noun,place,sound,texture]=pick(region);
     const sacred=['vigil','votive','observance','miracle','curse','rite','pilgrim'].includes(kind);
     const ritual=person.worship;
-    const token=tokens[kind]??(sacred?[ritual.object,ritual.sound,ritual.substance]:null);
+    const echo=person.memories[id].echo;
+    const returns=echo&&echo.strength>=3&&(echo.anniversary||echo.stirred||journey([true,false]));
+    const token=(returns?echo.token:event.token)??tokens[kind]??(sacred?[ritual.object,ritual.sound,ritual.substance]:null);
     const inheritance=echoes[previous?.change];
     const inherit=inheritance&&!used.has(inheritance[0])&&journey([true,true,false]);
     const [object,noise,substance]=inherit?inheritance:token&&!used.has(token[0])?token:[noun,sound,texture];
@@ -93,10 +95,11 @@ export function dreamScenes(person,seed){
     if(gesture)recent.push(gesture);
     const attention=journey(['companion','texture','sound',voice.sense,'work','purpose']);
     const trace=attention==='work'&&!scenes.some(s=>s.trace)?craft:null;
-    const goal=attention==='purpose'&&!scenes.some(s=>s.goal)?purpose.want:null;
+    const goal=attention==='purpose'&&!scenes.some(s=>s.goal)?
+      (person.plan&&event.record!==undefined&&person.plan.cause===event.record?person.plan.want:purpose.want):null;
     const lapse=i>0&&pick(hundred)<12;
     const via=path.links[i-1]?.via??(i?'residue':'source');
-    scenes.push({id,visitation,crossing,location,object,noise,substance,feeling,topic,via,carry,change,eligible,effect,response,
+    scenes.push({id,recurring:!!returns&&object===echo.token[0],visitation,crossing,location,object,noise,substance,feeling,topic,via,carry,change,eligible,effect,response,
       residue,dialogue,lapse,kind,gesture,attention,trace,goal,inherit:!!inherit,recall:!lapse&&i<sources.length,
       viewpoint:perspective==='shift'?(i===0?'I':'third'):perspective});
     carry=residue;

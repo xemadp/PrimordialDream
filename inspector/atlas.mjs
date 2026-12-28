@@ -1,10 +1,12 @@
-import { dateOf } from '../engine/calendar.mjs';
+import { snapshot } from '../engine/chronicle.mjs';
+import { dateOf, days } from '../engine/calendar.mjs';
 import { relief } from './relief.mjs';
 import { portrait } from './portrait.mjs';
 import { neighbours, resident } from '../engine/inhabitants.mjs';
 
 const colors=['#ffc190','#aad5ff','#e599b2','#99e4ce','#ffe593','#d5a5ff'];
-export function atlas(world,person,visit) {
+export function atlas(latest,person,visit,townId=person.townId,night=latest.night) {
+  const world=night===latest.night?latest:snapshot(latest.worldSeed,night);
   const dialog=document.getElementById('atlas');
   const terrain=document.getElementById('terrain');
   const town=document.getElementById('town');
@@ -18,7 +20,7 @@ export function atlas(world,person,visit) {
     const from=points[road.a],to=points[road.b];
     const line=document.createElementNS(svg.namespaceURI,'path');
     for(const [key,value] of Object.entries({d:`M${2*from.x} ${2*from.y} Q${from.x+to.x+8} ${from.y+to.y-12} ${2*to.x} ${2*to.y}`,fill:'none',
-      'stroke-width':2,stroke:road.mode==='local'?colors[world.towns[road.a].realm]:'#fff','stroke-dasharray':road.mode==='local'?'none':'5 5'}))
+      'stroke-width':road.conflict!==undefined?4:2,stroke:road.conflict!==undefined?'#ff624f':road.mode==='local'?colors[world.towns[road.a].realm]:'#fff','stroke-dasharray':road.mode==='local'?'none':'5 5'}))
       line.setAttribute(key,value);
     svg.append(line);
   }
@@ -28,16 +30,35 @@ export function atlas(world,person,visit) {
     parent.append(el);
     return el;
   }
+  const years=document.getElementById('mapYears');
+  years.replaceChildren();
+  if(world.people){
+    function jump(label,target){
+      const b=add(years,'button',label);
+      b.disabled=night===target;
+      b.onclick=()=>atlas(latest,person,visit,townId,target);
+    }
+    jump('− Year',Math.max(0,night-days));
+    add(years,'span',dateOf(night));
+    jump('+ Year',Math.min(latest.night,night+days));
+    jump('Reading date',latest.night);
+    add(years,'small','Red · conflict or damage   /   Gold · low stores   /   Violet · shrine dissent');
+  }
   const pins=world.towns.map(t=>{
     const pin=add(terrain,'button',(t.size==='capital'?'✦ ':'')+t.name);
     pin.style.left=points[t.id].x/4.5+'%';
     pin.style.top=points[t.id].y/2.7+'%';
     pin.style.color=colors[t.realm];
     pin.dataset.capital=t.size==='capital';
+    if(t.population){
+      pin.dataset.state=t.damage||t.unrest?'danger':t.stock<2?'hunger':t.sect?'sect':'';
+      pin.title=t.population.length+' residents · '+(t.damage?'rebuilding':t.unrest?'unrest':t.stock<2?'low stores':t.sect?'dissent':'stable');
+    }
     pin.onclick=()=>select(t.id);
     return pin;
   });
   function select(id){
+    townId=id;
     pins.forEach((pin,i)=>pin.setAttribute('aria-pressed',i===id));
     const t=world.towns[id],r=world.realms[t.realm],f=r.faith;
     town.replaceChildren();
@@ -46,6 +67,11 @@ export function atlas(world,person,visit) {
     if(t.population){
       add(town,'p',[t.port?'Harbour':'Inland','Ruled by '+r.ruler,
         t.damage?'Rebuilding':t.stock===0?'Famine':t.stock===1?'Low stores':'Provisioned'].join(' · '));
+    }
+    if(t.population){
+      add(town,'p','House '+r.house+' · '+r.policy+' · '+t.guilds+' workshops founded');
+      add(town,'p',(t.sect?f.sect:f.name)+' keeps the shrine. '+(t.festival===undefined?t.custom:'Local households '+t.custom+'.'));
+      add(town,'p',t.population.length+' recorded residents · '+t.population.filter(i=>world.people[i].age<18).length+' children');
     }
     add(town,'b','Residents');
     const people=add(town,'section','');
@@ -58,8 +84,8 @@ export function atlas(world,person,visit) {
       face.className='portrait';
       portrait(face,p);
       button.prepend(face);
-      button.disabled=seed===person.personSeed||p.age<18;
-      button.onclick=()=>{dialog.close();visit(seed)};
+      button.disabled=(seed===person.personSeed&&night===latest.night)||p.age<18;
+      button.onclick=()=>{dialog.close();visit(seed,night)};
     }
     add(town,'b','Chronicle');
     const history=[...t.history].reverse();
@@ -70,7 +96,7 @@ export function atlas(world,person,visit) {
       add(earlier,'summary','Earlier years');
       for(const h of history.slice(8))add(earlier,'div',label(h));
     }
-    add(town,'p',t.event.custom);
+    if(!t.population||t.festival!==undefined)add(town,'p',t.event.custom);
     add(town,'b',f.name);
     add(town,'p',f.myth+' The faithful '+f.rite+'. The '+f.sect+' teach that '+f.dissent+'.');
     add(town,'b','Creatures');
@@ -83,8 +109,8 @@ export function atlas(world,person,visit) {
       };
     }
   }
-  select(person.townId);
-  dialog.showModal();
+  select(townId);
+  if(!dialog.open)dialog.showModal();
   dialog.scrollTop=0;
-  pins[person.townId].scrollIntoView({block:'nearest',inline:'center'});
+  pins[townId].scrollIntoView({block:'nearest',inline:'center'});
 }

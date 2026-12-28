@@ -23,6 +23,7 @@
 <button type="button" id="new">New person</button>
 <button id="surprise">Random dream</button>
 <button id="map">World map</button>
+<button id="lives">Lives &amp; history</button>
 <button id="compare">Compare dreams</button>
 <button id="nextWorld">New world</button>
 </section>
@@ -54,7 +55,12 @@
 </div>
 <p id="notice" role="status"></p>
 </main>
+<dialog class="window" id="records" aria-labelledby="recordName">
+<div class="row"><h3 id="recordName"></h3><button id="shutRecords" aria-label="Close records">×</button></div>
+<div id="volumes"></div><div id="leaves"></div>
+</dialog>
 <dialog class="window" id="atlas" aria-labelledby="land"><div class="row"><h3 id="land"></h3><button id="leave" aria-label="Close map">×</button></div>
+<div id="mapYears"></div>
 <div class="chart"><div id="terrain"><svg viewBox="0 0 900 540" aria-hidden="true"></svg></div></div>
 <div class="legend"><span>✦ Capital</span><span>▲ Mountains</span><span>♠ Forest</span><span>〰 River</span><span>― Local road</span><span>┄ Border crossing</span></div>
 <div id="town"></div></dialog>

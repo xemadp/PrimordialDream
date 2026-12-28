@@ -140,3 +140,31 @@ select,textarea,legend{margin:7px 0}
 #entries p{white-space:pre-line}
 #absence:not(:empty){padding:8px;color:#ffd9bc;background:#21132c;font:16px/1.5 var(--reading)}
 #absence button{font-size:20px}
+#records{width:min(710px,96vw);overflow-wrap:anywhere}
+#records .row{margin-bottom:5px}
+#volumes,#mapYears,.selectors,.couple,.generation>div{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px}
+#volumes{border-block:1px solid var(--line);margin-bottom:10px}
+#volumes button[aria-pressed=true]{color:#ffdc99;background:#281634}
+#leaves section{border-bottom:1px solid #473553;padding:10px 6px}
+#leaves b{margin:5px 0;color:#efc99c}
+#leaves p{margin:4px 0 8px;color:#dac6e5}
+#leaves button{text-align:left;font-size:21px;max-width:100%}
+#leaves button span{white-space:pre-line}
+#leaves .generation{text-align:center;border:0;padding:0}
+#leaves .generation:after,#leaves .couple:after{content:'';display:block;width:2px;height:18px;margin:6px auto;background:#865c89}
+#leaves .couple:after{display:none}
+#leaves .generation:last-child:after{display:none}
+.couple{color:#efc99c;margin:8px 0}
+#leaves .couple button{border:1px solid #865c89}
+.selectors select{max-width:100%;margin:2px}
+#mapYears{font:20px var(--pixel);color:#efc99c}
+#mapYears small{width:100%;text-align:center;margin:5px 0 9px;color:#e5c4d2}
+#mapYears button:disabled{opacity:.5}
+#terrain button[data-state=danger]{border-color:#ff624f;box-shadow:0 2px #ff624f}
+#terrain button[data-state=hunger]{border-color:#e6ad44;box-shadow:0 2px #e6ad44}
+#terrain button[data-state=sect]{border-color:#ad72fe;box-shadow:0 2px #ad72fe}
+@media(max-width:540px){
+  #volumes button,#mapYears button{font-size:18px;padding:8px 3px}
+  #leaves button{padding:7px 3px}
+  #records{padding:8px}
+}

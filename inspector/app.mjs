@@ -1,3 +1,4 @@
+import { records } from './records.mjs';
 import { snapshot, biographyAt } from '../engine/chronicle.mjs';
 import { currentNight, dateOf, days, selected } from '../engine/calendar.mjs';
 import { portrait } from './portrait.mjs';
@@ -66,6 +67,10 @@ function inspect(d){
   ]);
   if(d.scenes){
     const t=world.towns[p.townId];
+    section('Intentions','heart',[
+      [p.temper+' · since '+dateOf(p.plan.since),'Wants to '+p.plan.want+'\nFears '+p.plan.fear,
+        {label:'Lives & history',run:()=>$('lives').click()}]
+    ]);
     section('Chronicle','star',[
       [dateOf(world.night),t.name+' · '+world.realms[t.realm].ruler+' rules here'],
       ...t.history.slice(-12).reverse().map(e=>[e.night===undefined?String(e.year):dateOf(e.night),e.fact])
@@ -100,10 +105,10 @@ function inspect(d){
     if(r.death&&r.death.night>0&&r.age>=18&&r.death.night-1-world.people[r.personSeed].born>=18*days)
       return {label:'Last night · '+r.name,run:()=>show(r.personSeed,d.seed,true,world.worldSeed,r.death.night-1)};
   }
-  section('Relationships','links',p.relationships.map(r=>[r.name+' · '+r.role,
+  section('Relationships','links',p.relationships.map(r=>[r.name+' · '+r.role+(r.standing?' · '+r.standing:''),
     [r.gender,r.race].filter(Boolean).join(' · ')+' · '+r.status+' · '+r.culture+'\n'+r.attitudes.map(a=>'Age '+p.history[a.source].age+' · '+a.feelings.join(', ')).join('\n'),world && visitAction(r)]));
   section('Life history','history',p.history.map(e=>[ref(e.id)+mark(e.id),e.fact+(e.night===undefined?'':' · '+dateOf(e.night))+(e.access?' · '+e.year+' · '+e.access:'')+(e.cause==null?'':'\nAfter '+p.history[e.cause].fact)]));
-  section('Memories','eye',p.memories.map(m=>[ref(m.source)+mark(m.source),m.detail+'\n'+m.clarity]));
+  section('Memories','eye',p.memories.map(m=>[ref(m.source)+mark(m.source),m.detail+'\n'+m.clarity+(m.echo?' · '+m.echo.token[0]+(m.echo.healed?' · eased':m.echo.anniversary?' · anniversary':m.echo.stirred?' · stirred again':''):'')]));
   section('Emotional landscape','heart',Object.entries(p.emotions).sort((a,b)=>b[1].strength-a[1].strength)
     .map(([f,v])=>[f+' · strength '+v.strength,v.sources.map(i=>ref(i)+' · '+p.history[i].fact).join('\n')]));
   section('Unresolved conflicts','conflict',p.conflicts.map(c=>[ref(c.source)+mark(c.source),
@@ -113,7 +118,7 @@ function inspect(d){
       [d.form+' · '+d.style,d.perspective+' · '+d.tense+' · '+d.voice.rhythm+' · '+d.clarity],
       ...d.scenes.map((s,i)=>['Scene '+(i+1)+' · '+ref(s.id),
         [s.location,s.feeling+' · '+s.via,s.object+' → '+s.change+' → '+s.residue,
-        s.lapse?'Gap in recall':'',s.dialogue.length?s.dialogue.length+' spoken lines':''].filter(Boolean).join('\n')]),
+        s.recurring?'Returning image':'',s.lapse?'Gap in recall':'',s.dialogue.length?s.dialogue.length+' spoken lines':''].filter(Boolean).join('\n')]),
       ...(d.omen?[['Collective dream',d.omen]]:[])
     ]);
     return;
@@ -183,6 +188,7 @@ function show(person,seed,push=true,land=world?.worldSeed??'',night=world?.night
   $('night').value=when??'';
   $('map').hidden=!world;
   $('compare').hidden=!dated;
+  $('lives').hidden=!dated;
   $('almanac').hidden=!world;
   $('date').textContent=dated?dateOf(when)+' · Night '+when:'Archive · 461';
   $('past').disabled=!dated||when<days;
@@ -220,6 +226,7 @@ $('tonight').onclick=()=>{
 };
 function navigate(){
   $('atlas').close();
+  $('records').close();
   const pair=location.hash.slice(1).split('-');
   if([2,3,4].includes(pair.length)&&pair.every(valid)&&restore(pair,false))return;
   featured();
@@ -227,11 +234,18 @@ function navigate(){
 }
 window.onhashchange=()=>{if(location.hash!=='#'+key)navigate()};
 setInterval(()=>{
-  if(!location.hash&&world?.night!==currentNight(Date.now())&&!modal.open&&!$('atlas').open&&!$('seeds').contains(document.activeElement))
+  if(!location.hash&&world?.night!==currentNight(Date.now())&&!modal.open&&!$('atlas').open&&!$('records').open&&!$('seeds').contains(document.activeElement))
     featured();
 },15000);
 $('seeds').onsubmit=e=>{e.preventDefault();show($('person').value,$('seed').value,true,$('world').value,$('night').value)};
-$('map').onclick=()=>atlas(world,d.person,id=>show(id,d.seed));
+function visitRecord(id,night,seed=d.seed){
+  show(id,seed,true,world.worldSeed,night??'');
+}
+function openAtlas(town,night){
+  atlas(world,d.person,visitRecord,town,night);
+}
+$('map').onclick=()=>openAtlas();
+$('lives').onclick=()=>records(world,d.person,visitRecord,openAtlas);
 function travel(land,night){
   const next=snapshot(land,night);
   const row=next.people[d.person.personSeed];

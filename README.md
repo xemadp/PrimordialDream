@@ -31,6 +31,14 @@ The **World map** shows six realms and 24 settlements. Follow roads across mount
 
 Share the address after generating a dream to revisit those seeds. The same seeds replay within a version. As the world grows, older links may lead to different dreams.
 
+## Lives & history
+
+Open **Lives & history** on a dated reading. Follow a portrait through the family tree, compare how two people feel about one another in **Bonds**, or trace a decision back to the event that prompted it. The **Chronicle** lets you browse by year, settlement and kind of event. Choose **After dreams** to find sleepers who acted on something they saw in their sleep.
+
+Try world **42**, person **144**, dream **7**, night **2730**. Open **Life** and trace Arliamith’s visit to Kragardag. Read the dream of the sealed box, then look for the knock in Kragardag’s own account.
+
+The map’s year controls let you look back without changing the open dream. Watch for disputed passes, damaged towns, low grain stores and changes of faith. The residents are a sample of each settlement’s households. The world advances in seasons, whether anyone visits or not.
+
 ## Keep a journal
 
 **Save** keeps the original wording in your browser’s journal, even if a later version tells the dream differently. **Review dream** lets you add a private rating, tags and notes. Export the journal before clearing browser data or switching devices.

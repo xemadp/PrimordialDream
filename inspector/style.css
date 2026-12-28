@@ -174,3 +174,27 @@ select,textarea,legend{margin:7px 0}
 .whisperTrail section:before{content:'';position:absolute;left:-13px;top:21px;width:6px;height:6px;background:#ffdc99}
 .whisperTrail small{color:var(--lilac)}
 #leaves .whisperTrail button{padding-left:0}
+.relicSearch input{width:100%;margin:5px 0}
+.relicSearch details>div,.relicGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.relicSearch label{display:block;color:#dcb9eb;font-size:19px}
+.relicSearch select{display:block;width:100%;font-size:15px;margin:3px 0}
+.shelfCount,.custody{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.shelfCount{font:20px var(--pixel);color:#eec491}
+#leaves .relicGrid button{flex-direction:column;text-align:center;padding:10px 4px;gap:4px;border:1px solid #51375e;background:#100b20}
+#leaves .relicGrid button:hover{border-color:#f5bf91;background:#241433}
+.relicGrid span{max-width:100%;color:#f6d4d7}
+.relicGrid small,.relicHero small{font:17px var(--pixel);color:#bb98d0}
+.relicGrid canvas,.relicHero canvas:not(.portrait){width:128px;max-width:100%;height:auto;outline:1px solid #352043}
+.relicHero{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:16px}
+.relicHero canvas:not(.portrait){width:256px}
+.relicHero small{display:block;padding:7px 0;text-align:center}
+.relicHero em{color:#ebc795}
+.scriptLeaf{background:#211624;white-space:pre-line}
+.custody{border-left:2px solid #6b487b;padding:4px;margin:4px 0;background:#110d1f}
+.custody button[aria-pressed=true]{color:#ffd69d}
+@media(max-width:550px){
+  .relicGrid,.relicSearch details>div{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .relicHero{display:block}
+  .relicHero canvas:not(.portrait){width:192px;margin:auto}
+  #leaves .relicGrid button{font-size:18px}
+}

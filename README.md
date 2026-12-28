@@ -45,6 +45,14 @@ A fire starts in a guildhall. By the time the news reaches another town, someone
 
 The map’s year controls let you look back without changing the open dream. Watch for disputed passes, damaged towns, low grain stores and changes of faith. The residents are a sample of each settlement’s households. The world advances in seasons, whether anyone visits or not.
 
+## Relics — the Library of Lost Things
+
+Open **Relics** on a dated reading. Search by object, inscription, owner or number, or filter by region, century, material, workmanship, renown and whereabouts. Select a custody date to see the object as it was then. Names lead to lives, places to historical maps. A claim about a lost object can travel farther than the object itself.
+
+[Visit Morggol in world 42](https://xemadp.github.io/PrimordialDream/#42-81-7-720) and search for **#24**. Vrakadrak dreamed of a white stone and carved an idol. Skoromok gave it to a shrine but dreamed of it long afterwards. Follow the second dream to **#37**, the carving Skoromok made in return.
+
+The archive distinguishes dreams remembered by the simulation from other readings you can explore. A manuscript preserves its writer’s account. A whisper may be mistaken. Some objects seem to carry something of the last person who held them.
+
 ## Keep a journal
 
 **Save** keeps the original wording in your browser’s journal, even if a later version tells the dream differently. **Review dream** lets you add a private rating, tags and notes. Export the journal before clearing browser data or switching devices.

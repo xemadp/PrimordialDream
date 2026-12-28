@@ -79,7 +79,9 @@ export function dreamScenes(person,seed){
     used.add(object);
     const eligible=ordinary?['ordinary']:[...(natural[kind]??[]),...pressures[event.kind].slice(2),pick(extra)];
     const fresh=eligible.filter(change=>!scenes.some(s=>s.change===change));
-    const change=pick(fresh.length?fresh:eligible);
+    const pull=!inherit&&token&&object===token[0]?person.memories[id].pull:null;
+    if(pull&&!ordinary)eligible.push(pull);
+    const change=pull&&!ordinary?pull:pick(fresh.length?fresh:eligible);
     const [effect,...rest]=changes[change];
     const reaction=pick([0,1]);
     const response=rest[reaction];
@@ -94,12 +96,12 @@ export function dreamScenes(person,seed){
     const gesture=motives.length&&journey(hundred)<(count>4?75:46)?journey(motives):null;
     if(gesture)recent.push(gesture);
     const attention=journey(['companion','texture','sound',voice.sense,'work','purpose']);
-    const trace=attention==='work'&&!scenes.some(s=>s.trace)?craft:null;
+    const trace=(pull?person.memories[id].afterimage:null)??(attention==='work'&&!scenes.some(s=>s.trace)?craft:null);
     const goal=attention==='purpose'&&!scenes.some(s=>s.goal)?
       (person.plan&&event.record!==undefined&&person.plan.cause===event.record?person.plan.want:purpose.want):null;
     const lapse=i>0&&pick(hundred)<12;
     const via=path.links[i-1]?.via??(i?'residue':'source');
-    scenes.push({id,recurring:!!returns&&object===echo.token[0],visitation,crossing,location,object,noise,substance,feeling,topic,via,carry,change,eligible,effect,response,
+    scenes.push({id,relic:!inherit&&token&&object===token[0]?event.relic:undefined,recurring:!!returns&&object===echo.token[0],visitation,crossing,location,object,noise,substance,feeling,topic,via,carry,change,eligible,effect,response,
       residue,dialogue,lapse,kind,gesture,attention,trace,goal,inherit:!!inherit,recall:!lapse&&i<sources.length,
       viewpoint:perspective==='shift'?(i===0?'I':'third'):perspective});
     carry=residue;

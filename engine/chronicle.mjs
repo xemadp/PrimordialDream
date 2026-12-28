@@ -1,3 +1,4 @@
+import { collection } from './relics.mjs';
 import { whisperNetwork } from './whispers.mjs';
 import { imprints } from './intentions.mjs';
 import { pursue, harvest, council, rememberedDream, standing } from './agency.mjs';
@@ -75,6 +76,8 @@ export function snapshot(seed,night){
     p.children=[];
     p.log=[];
     p.heard=[];
+    p.keepsakes=[];
+    p.holdings=new Set();
     p.trust={};
     p.temper=stream(seed,id,7891)(['generous','zealous','ambitious','resentful','cautious','restless']);
     p.arrived=id<192?0:(Math.floor(id/192)-1)*90;
@@ -127,6 +130,7 @@ export function snapshot(seed,night){
     }
   }
   const transmit=whisperNetwork(w,note);
+  const circulate=collection(w);
   for(let turn=0;turn*90<=night;turn++){
     const at=turn*90;
     const dream=turn?rememberedDream(w,at,lifeAtTurn):undefined;
@@ -322,13 +326,14 @@ export function snapshot(seed,night){
       if(turn%4===3)harvest(w,t,at,note);
     }
     transmit(at);
+    circulate(at,dream);
   }
 
   return w;
 }
 
 export function experiences(row){
-  return row.heard.length?[...row.log,...row.heard].sort((a,b)=>a.night-b.night):row.log;
+  return row.heard.length||row.keepsakes.length?[...row.log,...row.heard,...row.keepsakes].sort((a,b)=>a.night-b.night):row.log;
 }
 
 export function biographyAt(w,id){
@@ -387,7 +392,7 @@ function lifeAtTurn(w,id,night){
     const cause=e.cause===undefined?-1:p.history.findIndex(h=>h.record===e.cause);
     tie.attitudes.push({source,feelings:[a,b]});
     p.history.push({id:source,age,tie:tie.id,night:e.night,kind:e.kind,fact:e.fact,type:e.type,image:e.image,motive:e.feelings?e.motive:[want,fear],
-      record:e.record,token:e.token,dream:e.dream,...(cause<0?{}:{cause})});
+      record:e.record,token:e.token,dream:e.dream,relic:e.relic??w.records[e.record]?.relic,...(cause<0?{}:{cause})});
     let detail=e.detail;
     if(e.type==='miracle')detail+=' They called it a gift of '+p.god+'.';
     if(e.type==='curse')detail+=' The priest said we had offended '+p.god+'.';
@@ -398,6 +403,22 @@ function lifeAtTurn(w,id,night){
     const memory={source,detail,yearsAgo,clarity:'vivid'};
     // Each private association persists between readings. A familiar season,
     // a fresh encounter or an apology can change its pull.
+    if(e.relic!==undefined&&e.type==='relic'){
+      const item=w.relics[e.relic];
+      const held=row.holdings.has(e.relic);
+      memory.attachment=held?3:yearsAgo<2?2:1;
+      if(held&&item.power==='hunger'){
+        memory.attachment+=9;
+        memory.pull='hunger';
+      }
+      if(held&&item.power==='echo'){
+        if(item.imprint){
+          memory.attachment+=7;
+          memory.pull='echo';
+          memory.afterimage=item.imprint;
+        }
+      }
+    }
     const association=imprints[e.type];
     if(association){
       const pick=stream(w.worldSeed,id,12039+source);

@@ -58,7 +58,7 @@ export function rememberedDream(w,at,biography){
   const other=person.relationships[event.tie].personSeed;
   const key=scene.topic==='loss'?'return':scene.topic==='care'?'feed':scene.topic==='debt'?'confess':
     scene.topic==='fear'?'travel':scene.visitation?'devotion':'art';
-  return {id,night,seed:night,object:scene.object,change:scene.change,feeling:scene.feeling,
+  return {id,night,seed:night,relic:scene.relic,object:scene.object,change:scene.change,feeling:scene.feeling,
     key,other,cause:event.record,interpretation:{
       return:'a request to call on someone left behind',feed:'a reminder of a debt of care',
       confess:'a demand to tell the truth',travel:'a warning to seek sanctuary',

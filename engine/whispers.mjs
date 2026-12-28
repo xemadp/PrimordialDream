@@ -2,7 +2,7 @@ import { stream } from './world.mjs';
 import { days } from './calendar.mjs';
 import { rumours, localTales } from './folklore.mjs';
 
-function listeners(w,teller,tale,at){
+export function listeners(w,teller,tale,at){
   const home=w.towns[teller.townId];
   const options=[];
   function gather(town,road){
@@ -45,7 +45,7 @@ function passOn(w,tale,carrier,at,note){
   const fact=teller.name+' told '+p.name+' the story of the '+token[0];
   const record=note(town,at,fact,{type:'whisper',cause:carrier.record,actors:[carrier.id,p.personSeed],whisper});
   // The listener has no access to the chain of earlier speakers or the root.
-  p.heard.push({night:at,record,type:'whisper',kind:'sign',other:carrier.id,
+  p.heard.push({night:at,record,relic:w.records[tale.origin].relic,type:'whisper',kind:'sign',other:carrier.id,
     fact:'heard from '+teller.name+' that '+words,detail:message,image:token[0],token,
     feelings:doubt?['doubt','fear']:['wonder','dread'],
     motive:['find out what happened','passing on a lie']});

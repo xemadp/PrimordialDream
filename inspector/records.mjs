@@ -1,3 +1,4 @@
+import { cabinet } from './cabinet.mjs';
 import { inhabitant } from '../engine/inhabitants.mjs';
 import { biographyAt, experiences } from '../engine/chronicle.mjs';
 import { dreamFor } from '../engine/dream.mjs';
@@ -20,13 +21,16 @@ function button(parent,text,action){
   return node;
 }
 
-export function records(world,person,visit,openMap){
+export function records(world,person,visit,openMap,start){
   const dialog=get('records'),body=get('leaves'),tabs=get('volumes');
   const people=world.people;
   let focus=person.personSeed,when=world.year,filter='all',place='all';
   const read=(id,night,seed)=>{dialog.close();visit(id,night,seed)};
-  const tabsByName={'Life':life,'Family':family,'Bonds':bonds,'Chronicle':chronicle,'Whispers':whispers};
-  function show(view){
+  const shelf=cabinet(world,{body,dialog,heading:get('recordName'),add,button,read,chain,face,trail,openMap,
+    faceLife:id=>{focus=id;show(life)}});
+  function relic(id){show(shelf.list,false);shelf.detail(world.relics[id])}
+  const tabsByName={'Life':life,'Family':family,'Bonds':bonds,'Chronicle':chronicle,'Whispers':whispers,'Relics':shelf.list};
+  function show(view,draw=true){
     const row=people[focus];
     get('recordName').textContent=view===chronicle?world.name:row.name;
     tabs.replaceChildren();
@@ -34,7 +38,7 @@ export function records(world,person,visit,openMap){
       button(tabs,name,()=>show(fn)).setAttribute('aria-pressed',fn===view);
     }
     body.replaceChildren();
-    view(row);
+    if(draw)view(row);
     dialog.scrollTop=0;
   }
   function face(parent,id,caption,view=life){
@@ -104,11 +108,22 @@ export function records(world,person,visit,openMap){
     const last=p.death?p.death.night-1:world.night;
     if(last>=p.arrived&&last-p.born>=18*days)
       button(heading,p.death?'Read last dream':'Read dream',()=>read(focus,last));
+    if(p.study&&!p.death){
+      const vision=p.study.dream;
+      add(heading,'b','Work in progress');
+      add(heading,'p','Since '+dateOf(vision.night)+' the image of the '+vision.object+' has occupied every spare hour.');
+      button(heading,'Read the inspiration ›',()=>read(focus,vision.night,vision.seed));
+    }
+    if(p.holdings.size){
+      add(heading,'b','In possession');
+      for(const id of p.holdings)button(heading,world.relics[id].name+' ›',()=>relic(id));
+    }
     for(const event of [...experiences(p)].reverse()){
       const line=add(body,'section','');
       add(line,'b',dateOf(event.night)+' · Age '+Math.floor((event.night-p.born)/days));
       add(line,'div',event.fact);
       add(line,'p',event.detail);
+      if(event.relic!==undefined)button(line,'Relic · '+world.relics[event.relic].name,()=>relic(event.relic));
       if(event.record!==undefined)button(line,'Trace event ›',()=>chain(event.record));
     }
     if(focus<192){
@@ -128,6 +143,7 @@ export function records(world,person,visit,openMap){
       const choice=button(controls,label,()=>{personal=own;page=0;show(whispers)});
       choice.setAttribute('aria-pressed',personal===own);
     }
+    button(controls,'Relic rumours',()=>{show(shelf.list,false);shelf.rumours()});
     const list=world.tales.filter(t=>t.path.length&&(!personal||
       t.path.some(id=>world.records[id].actors[1]===focus))).reverse();
     if(page*10>=list.length)page=0;
@@ -151,6 +167,7 @@ export function records(world,person,visit,openMap){
     const origin=world.records[tale.origin];
     const label=e=>dateOf(e.night)+' · '+world.towns[e.town].name;
     add(body,'b','Origin · '+label(origin));
+    if(origin.relic!==undefined)button(body,world.relics[origin.relic].name,()=>relic(origin.relic));
     button(body,origin.fact+' ›',()=>chain(origin.id));
     const trail=add(body,'div','');
     trail.className='whisperTrail';
@@ -177,6 +194,7 @@ export function records(world,person,visit,openMap){
     add(line,'p',e.fact);
     const tale=world.tales.find(t=>t.origin===(e.whisper?.root??id));
     if(tale)button(line,'Follow the '+tale.image+' ›',()=>trail(tale));
+    if(e.relic!==undefined)button(line,'Relic · '+world.relics[e.relic].name,()=>relic(e.relic));
     if(e.wish)add(line,'div','Wanted to '+e.wish+' · '+e.outcome);
     if(e.dream){
       const d=e.dream;
@@ -235,6 +253,7 @@ export function records(world,person,visit,openMap){
     }
   }
   get('shutRecords').onclick=()=>dialog.close();
-  show(life);
+  if(typeof start==='number')relic(start);
+  else show(start==='relics'?shelf.list:life);
   dialog.showModal();
 }

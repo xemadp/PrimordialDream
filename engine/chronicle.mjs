@@ -1,3 +1,4 @@
+import { whisperNetwork } from './whispers.mjs';
 import { imprints } from './intentions.mjs';
 import { pursue, harvest, council, rememberedDream, standing } from './agency.mjs';
 import { devotions } from './devotions.mjs';
@@ -73,6 +74,7 @@ export function snapshot(seed,night){
     p.lifespan=stream(seed,id,953)([62,68,72,78,82,89]);
     p.children=[];
     p.log=[];
+    p.heard=[];
     p.trust={};
     p.temper=stream(seed,id,7891)(['generous','zealous','ambitious','resentful','cautious','restless']);
     p.arrived=id<192?0:(Math.floor(id/192)-1)*90;
@@ -124,6 +126,7 @@ export function snapshot(seed,night){
       }
     }
   }
+  const transmit=whisperNetwork(w,note);
   for(let turn=0;turn*90<=night;turn++){
     const at=turn*90;
     const dream=turn?rememberedDream(w,at,lifeAtTurn):undefined;
@@ -318,9 +321,14 @@ export function snapshot(seed,night){
       pursue(w,t,at,adults.filter(p=>!p.death),family,note,dream);
       if(turn%4===3)harvest(w,t,at,note);
     }
+    transmit(at);
   }
 
   return w;
+}
+
+export function experiences(row){
+  return row.heard.length?[...row.log,...row.heard].sort((a,b)=>a.night-b.night):row.log;
 }
 
 export function biographyAt(w,id){
@@ -371,7 +379,7 @@ function lifeAtTurn(w,id,night){
     for(const j of w.people[i].children)if(j!==id)relation(j,'sibling');
   }
   for(const m of p.memories)m.yearsAgo=p.age-p.history[m.source].age;
-  for(const e of row.log){
+  for(const e of experiences(row)){
     const tie=relation(e.other,'neighbour');
     const source=p.history.length;
     const age=Math.floor((e.night-row.born)/days);

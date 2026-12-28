@@ -168,3 +168,9 @@ select,textarea,legend{margin:7px 0}
   #leaves button{padding:7px 3px}
   #records{padding:8px}
 }
+#leaves .selectors [aria-pressed=true]{color:#ffdc99;background:#281634}
+.whisperTrail{border-left:2px solid var(--line);margin:10px 0 10px 5px;padding-left:9px}
+.whisperTrail section{position:relative}
+.whisperTrail section:before{content:'';position:absolute;left:-13px;top:21px;width:6px;height:6px;background:#ffdc99}
+.whisperTrail small{color:var(--lilac)}
+#leaves .whisperTrail button{padding-left:0}

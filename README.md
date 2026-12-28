@@ -35,7 +35,13 @@ Share the address after generating a dream to revisit those seeds. The same seed
 
 Open **Lives & history** on a dated reading. Follow a portrait through the family tree, compare how two people feel about one another in **Bonds**, or trace a decision back to the event that prompted it. The **Chronicle** lets you browse by year, settlement and kind of event. Choose **After dreams** to find sleepers who acted on something they saw in their sleep.
 
-Try world **42**, person **144**, dream **7**, night **2730**. Open **Life** and trace Arliamith’s visit to Kragardag. Read the dream of the sealed box, then look for the knock in Kragardag’s own account.
+### Whispers
+
+A fire starts in a guildhall. By the time the news reaches another town, someone swears a nail can point to the next house that will burn.
+
+[Read Arliamith’s dream](https://xemadp.github.io/PrimordialDream/#42-144-2699-2699). Open **Lives & history → Whispers → Heard by Arliamith** and follow **The red nail**. Each numbered telling identifies the speaker, the listener and the version they passed along. Select their names for a closer look.
+
+[Visit the following morning](https://xemadp.github.io/PrimordialDream/#42-144-7-2700) and trace the pilgrimage in **Life**. Sylnaen remembers a torn sandal.
 
 The map’s year controls let you look back without changing the open dream. Watch for disputed passes, damaged towns, low grain stores and changes of faith. The residents are a sample of each settlement’s households. The world advances in seasons, whether anyone visits or not.
 

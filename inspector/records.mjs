@@ -1,5 +1,5 @@
 import { inhabitant } from '../engine/inhabitants.mjs';
-import { biographyAt } from '../engine/chronicle.mjs';
+import { biographyAt, experiences } from '../engine/chronicle.mjs';
 import { dreamFor } from '../engine/dream.mjs';
 import { render } from '../engine/render.mjs';
 import { dateOf, days } from '../engine/calendar.mjs';
@@ -25,7 +25,7 @@ export function records(world,person,visit,openMap){
   const people=world.people;
   let focus=person.personSeed,when=world.year,filter='all',place='all';
   const read=(id,night,seed)=>{dialog.close();visit(id,night,seed)};
-  const tabsByName={'Life':life,'Family':family,'Bonds':bonds,'Chronicle':chronicle};
+  const tabsByName={'Life':life,'Family':family,'Bonds':bonds,'Chronicle':chronicle,'Whispers':whispers};
   function show(view){
     const row=people[focus];
     get('recordName').textContent=view===chronicle?world.name:row.name;
@@ -71,7 +71,7 @@ export function records(world,person,visit,openMap){
     if(!p.children.length&&!p.parents.length)add(body,'p','No parents or children recorded.');
   }
   function bonds(p){
-    const ids=new Set([...p.parents,...p.children,...p.log.map(e=>e.other),...Object.keys(p.trust).map(Number)]);
+    const ids=new Set([...p.parents,...p.children,...experiences(p).map(e=>e.other),...Object.keys(p.trust).map(Number)]);
     if(p.spouse!==undefined)ids.add(p.spouse);
     if(focus<192)ids.add(focus^1);
     if(focus===person.personSeed)for(const r of person.relationships)ids.add(r.personSeed);
@@ -104,7 +104,7 @@ export function records(world,person,visit,openMap){
     const last=p.death?p.death.night-1:world.night;
     if(last>=p.arrived&&last-p.born>=18*days)
       button(heading,p.death?'Read last dream':'Read dream',()=>read(focus,last));
-    for(const event of [...p.log].reverse()){
+    for(const event of [...experiences(p)].reverse()){
       const line=add(body,'section','');
       add(line,'b',dateOf(event.night)+' · Age '+Math.floor((event.night-p.born)/days));
       add(line,'div',event.fact);
@@ -120,6 +120,54 @@ export function records(world,person,visit,openMap){
       }
     }
   }
+  let personal=false,page=0;
+  function whispers(p){
+    const controls=add(body,'div','');
+    controls.className='selectors';
+    for(const [label,own] of [['All stories',false],['Heard by '+p.name,true]]){
+      const choice=button(controls,label,()=>{personal=own;page=0;show(whispers)});
+      choice.setAttribute('aria-pressed',personal===own);
+    }
+    const list=world.tales.filter(t=>t.path.length&&(!personal||
+      t.path.some(id=>world.records[id].actors[1]===focus))).reverse();
+    if(page*10>=list.length)page=0;
+    if(!list.length)add(body,'p',personal?'No whispers have reached this person.':'No stories have travelled yet. Try a later year.');
+    for(const tale of list.slice(page*10,page*10+10)){
+      const origin=world.records[tale.origin];
+      const line=add(body,'section','');
+      const heard=tale.path.find(id=>world.records[id].actors[1]===focus);
+      const n=tale.path.length;
+      add(line,'b',world.towns[origin.town].name+' · '+origin.year+' · '+n+(n===1?' telling':' tellings'));
+      button(line,'The '+tale.image+' ›',()=>trail(tale));
+      const version=world.records[heard??tale.path.at(-1)];
+      add(line,'p',(heard!==undefined?p.name+' heard':'Last told')+' — “'+version.whisper.words+'.”');
+    }
+    if(page>0)button(body,'Newer stories',()=>{page--;show(whispers)});
+    if((page+1)*10<list.length)button(body,'Older stories',()=>{page++;show(whispers)});
+  }
+  function trail(tale){
+    body.replaceChildren();
+    get('recordName').textContent='The '+tale.image;
+    const origin=world.records[tale.origin];
+    const label=e=>dateOf(e.night)+' · '+world.towns[e.town].name;
+    add(body,'b','Origin · '+label(origin));
+    button(body,origin.fact+' ›',()=>chain(origin.id));
+    const trail=add(body,'div','');
+    trail.className='whisperTrail';
+    tale.path.forEach((id,index)=>{
+      const e=world.records[id],v=e.whisper;
+      const [speaker,listener]=e.actors.map(i=>people[i]);
+      const parent=tale.path.indexOf(e.cause);
+      const line=add(trail,'section','');
+      add(line,'b',(index+1)+' · '+label(e));
+      add(line,'small',v.change+(parent<0?'':' from '+(parent+1))+
+        (v.road===undefined?'':' · via '+world.towns[speaker.townId].name));
+      add(line,'p','“'+v.words+'.”');
+      button(line,speaker.name+' → '+listener.name+' ›',()=>chain(id));
+    });
+    button(body,'All stories',()=>{personal=false;show(whispers)});
+    dialog.scrollTop=0;
+  }
   function chain(id){
     const e=world.records[id];
     body.replaceChildren();
@@ -127,6 +175,8 @@ export function records(world,person,visit,openMap){
     const line=add(body,'section','');
     add(line,'b',dateOf(e.night)+' · '+world.towns[e.town].name);
     add(line,'p',e.fact);
+    const tale=world.tales.find(t=>t.origin===(e.whisper?.root??id));
+    if(tale)button(line,'Follow the '+tale.image+' ›',()=>trail(tale));
     if(e.wish)add(line,'div','Wanted to '+e.wish+' · '+e.outcome);
     if(e.dream){
       const d=e.dream;
@@ -135,7 +185,7 @@ export function records(world,person,visit,openMap){
     for(const actor of e.actors??[]){
       const p=people[actor];
       face(line,actor,'Life history');
-      const entry=p.log.find(item=>item.record===id);
+      const entry=experiences(p).find(item=>item.record===id);
       if(entry){
         add(line,'div',entry.detail);
         // Only offer a reading when this exact recollection survived narration.
@@ -174,9 +224,9 @@ export function records(world,person,visit,openMap){
     }
     select('Year',Array.from({length:world.year-year+1},(_,i)=>[world.year-i,world.year-i]),when,v=>when=Number(v));
     select('Settlement',[['all','All settlements'],...world.towns.map(t=>[t.id,t.name])],place,v=>place=v);
-    select('Event kind',[['all','All events'],['dream','After dreams'],['public','Public affairs'],['wish','Decisions']],filter,v=>filter=v);
+    select('Event kind',[['all','All events'],['dream','After dreams'],['whisper','Whispers'],['public','Public affairs'],['wish','Decisions']],filter,v=>filter=v);
     const rows=world.records.filter(e=>e.year===when&&(place==='all'||e.town===Number(place))&&
-      (filter==='all'||(filter==='public'?!e.wish:!!e[filter]))).reverse();
+      (filter==='all'||(filter==='public'?!e.wish&&!e.whisper:!!e[filter]))).reverse();
     if(!rows.length)add(body,'p','No entries for this selection.');
     for(const e of rows){
       const line=add(body,'section','');

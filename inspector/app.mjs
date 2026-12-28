@@ -1,4 +1,3 @@
-import { witness } from './witness.mjs';
 import { snapshot, biographyAt } from '../engine/chronicle.mjs';
 import { currentNight, dateOf, days, selected } from '../engine/calendar.mjs';
 import { portrait } from './portrait.mjs';
@@ -177,7 +176,6 @@ function show(person,seed,push=true,land=world?.worldSeed??'',night=world?.night
       return false;
     }
   }
-  if($('vision').open)$('vision').close();
   world=next;
   $('error').textContent='';
   $('absence').replaceChildren();
@@ -233,7 +231,6 @@ setInterval(()=>{
     featured();
 },15000);
 $('seeds').onsubmit=e=>{e.preventDefault();show($('person').value,$('seed').value,true,$('world').value,$('night').value)};
-$('witness').onclick=()=>witness(d,$('prose').textContent);
 $('map').onclick=()=>atlas(world,d.person,id=>show(id,d.seed));
 function travel(land,night){
   const next=snapshot(land,night);

@@ -20,7 +20,7 @@ Read the dream first, then open **Behind the dream**. Follow a relationship into
 
 ## Explore the continent
 
-The **World map** shows six realms and 24 settlements. Follow roads across mountain divides, trace rivers to the coast, or choose a town to read its chronicle and meet its residents. Each sleeper has a 32×32 portrait drawn in black, white and violet. Look for familiar faces as you travel.
+The **World map** shows six realms and 24 settlements. Follow roads across mountain divides, trace rivers to the coast, or choose a town to read its chronicle and meet its residents. Each sleeper has a 32×32 portrait drawn in black, deep indigo, violet and white. Look for familiar faces as you travel.
 
 - **Another dream** keeps the same person and changes the dream.
 - **New person** moves on to another life.

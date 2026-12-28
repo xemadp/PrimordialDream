@@ -201,7 +201,7 @@ function show(person,seed,push=true,land=world?.worldSeed??'',night=world?.night
   $('seed').value=d.seed;
   $('name').textContent=p.name;
   $('bio').textContent=[p.age+' years old',p.gender,p.race,p.trade,p.place.town].filter(Boolean).join('  ·  ');
-  portrait($('face'),p);
+  portrait($('face'),world?.people?.[p.personSeed]??p);
   $('number').textContent=(dated&&Number(land)===42&&when===currentNight(Date.now())&&selected(world)===p.personSeed&&d.seed===when?'Selected Dreamer · #':'Dream entry #')+d.seed;
   $('prose').textContent=render(d);
   recent=[{key,name:p.name,prose:render(d)},...recent.filter(e=>e.key!==key)].slice(0,40);

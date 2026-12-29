@@ -16,7 +16,7 @@ import { localName } from './regions.mjs';
 // The outer promontories in the atlas have harbours.
 const ports=[0,1,2,5,9,11,14,18,22,23];
 const seasons=[0,1,2,3];
-const incidentsByName={
+export const incidentsByName={
   wave:['a tsunami swept through the harbour','flood','Fish hung in the rafters long after the water went down.','wreckage'],
   raid:['pirates burned the quay','flight','There was an oar in the fire and a sailor beating at it with his coat.','pitch'],
   fire:['the guildhall burned','fire','Every nail in the floor glowed red.','nails'],
@@ -409,7 +409,7 @@ function lifeAtTurn(w,id,night){
   const base=founder?inhabitant({...w,year,towns:w.originalTowns,realms:w.originalRealms,roads:w.originalRoads},id):null;
   const draw=stream(w.worldSeed,id,7138);
   const trait=draw(traits);
-  const p=base??{...resident(w,id),relationships:[],history:[],memories:[],
+  const p=base??{...(row.identity??resident(w,id)),relationships:[],history:[],memories:[],
     traits:[trait,draw(traits.filter(t=>t!==trait))],home:draw(['a room above the market','a loft behind the ovens','a house on the old road','a room under the eaves','a courtyard full of cousins','a rented attic']),
     belief:draw(['devout','doubtful','lapsed']),means:'getting by'};
   const town=w.towns[row.townId],realm=w.realms[town.realm];

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>PrimordialDream · The Dream Engine</title>
-<meta name="description" content="Read the dreams of fictional people and explore the memories, relationships and feelings behind them.">
+<meta name="description" content="Explore ten living worlds through a thousand years of kingdoms, families and dreams.">
 <link rel="stylesheet" href="./inspector/style.css">
 </head>
 <body>
@@ -18,6 +18,10 @@
 <div class="rail">
 <section class="window explore">
 <h3>Explore</h3>
+<button id="nextWorld">Choose a world</button>
+<button id="find">Search the world</button>
+<button id="annals">Historical annals</button>
+<button id="houses">Realms &amp; houses</button>
 <button id="tonight">Selected Dreamer</button>
 <button type="button" id="another">Another dream</button>
 <button type="button" id="new">New person</button>
@@ -27,12 +31,12 @@
 <button id="bestiary">Bestiary</button>
 <button id="lives">Lives &amp; history</button>
 <button id="compare">Compare dreams</button>
-<button id="nextWorld">New world</button>
+
 </section>
 <form class="window" id="seeds">
-<h3>Seeds</h3>
-<label>World<input aria-label="World seed" id="world" inputmode="numeric" placeholder="Legacy" pattern="[0-9]+" maxlength="10"></label>
-<label>Night<input aria-label="World night" id="night" inputmode="numeric" placeholder="Archive" pattern="[0-9]+" maxlength="6"></label>
+<h3>Reading</h3>
+<input type="hidden" id="world">
+<label>Night<input aria-label="World night" id="night" inputmode="numeric" placeholder="Archive" pattern="[0-9]+" maxlength="12"></label>
 <label>Person<input aria-label="Person seed" id="person" inputmode="numeric" required pattern="[0-9]+" maxlength="10"></label>
 <label>Dream<input aria-label="Dream seed" id="seed" inputmode="numeric" required pattern="[0-9]+" maxlength="10"></label>
 <button class="gold">Generate</button>
@@ -41,9 +45,16 @@
 <div class="window seal" aria-hidden="true"><canvas id="seal" width="136" height="48"></canvas></div>
 </div>
 <div class="folio">
+<section id="dispatch" class="window" hidden>
+<div class="row"><h3 id="ageTitle"></h3><button id="live" title="Return to the moving present"></button></div>
+<div class="row"><small id="ageName"></small><small id="changed"></small></div>
+<button id="headline"></button>
+<div class="row"><button id="why">Why did this happen? ›</button><button id="locate">Show on map</button></div>
+</section>
 <article class="window">
 <div class="row heading"><span id="number"></span><button id="copy" aria-label="Copy dream text" title="Copy dream text"><i data-icon="copy"></i></button></div>
 <div id="almanac"><span id="date"></span><div><button id="past">− Year</button><button id="now">Present</button><button id="future">+ Year</button></div></div>
+<div id="jumpRow" hidden><label>Year <input type="number" id="jump" required></label><button id="goYear">Travel</button><small>Past records · future projections</small></div>
 <div id="absence" role="status"></div>
 <canvas id="face" aria-label="Sleeper portrait"></canvas>
 <h2>Dream of <span id="name"></span></h2>

@@ -1,6 +1,6 @@
 # PrimordialDream
 
-PrimordialDream is an interactive archive of dreams from a procedurally generated fantasy world. Thousands of people live across six realms. Their families, work, beliefs and private fears shape what they dream. Sometimes a dream changes what they do the next morning.
+PrimordialDream is a procedural history of ten fantasy worlds told through public records and private dreams. Follow a ruling house through a disputed succession, find the families who left a fallen settlement, or spend a few nights with a single dreamer.
 
 [Explore PrimordialDream](https://xemadp.github.io/PrimordialDream/) · [Download the offline edition](https://github.com/xemadp/PrimordialDream/raw/refs/heads/master/Dream-Inspector.html)
 
@@ -10,24 +10,26 @@ A craftsperson dreams of an unfamiliar animal and carves its likeness. The carvi
 
 The archive lets you investigate how these accounts might be connected. You can trace the carving through its owners, follow a rumour along a trade route, or compare the witnesses’ memories. Some similarities have a clear source. Others remain unexplained.
 
-## A living world
+## A thousand years in motion
 
-The world advances one fictional night every 30 minutes. A year lasts 360 nights, or seven and a half real days. Visitors who arrive on the same fictional night share a **Selected Dreamer**.
+Each world advances one year every ten real minutes, even while the archive is closed. Visitors on the same fictional night share a Selected Dreamer. The clock keeps moving while the page holds your reading still. Choose **Present** to catch up or enter a year to explore a different date. Dates beyond the present are labelled as projections.
 
-Each of the 24 settlements has at least 320 residents. Children grow up, inherit trades and start families. Travellers bring stories and customs from beyond the map. A change of ruler can affect who learns magic, while a failed harvest can reshape relationships far from the fields.
+The latest thousand years are available for investigation. Older accounts pass into **Lost History**. A royal seal can survive its maker, and the story of a ruined town can live on in a family that settled elsewhere. Save a dream to keep its words after the public record expires.
 
-The browser reconstructs history in the background and keeps recent readings in memory while the page is open. Moving forward from a simulated date reuses that history. You can stop a long replay and keep reading the previous dream.
+Each world has six mainland regions and two islands. Zoom into a region to explore its settlements and sea routes. Switch to political borders and move through time to see who controlled a crossing before or after a siege.
 
 ## Exploring the archive
 
 | View | What you can investigate |
 | --- | --- |
+| **Historical annals** | Search by year, place or event. Follow causes, consequences and a resident’s account. |
+| **Realms & houses** | Governments, trade goods, alliances, succession records and the keepers of royal seals. |
 | **Behind the dream** | The memories, emotions and unresolved conflicts that shaped a dream, and how one image led to another. |
 | **World map** | Settlements, roads and changing populations. Search for residents by name, trade, culture or origin. |
 | **Lives & history** | Family trees, personal ambitions and the consequences of decisions across generations. |
-| **Whispers** | Who heard a story, who passed it on and which details changed along the way. |
+| **Whispers** | Where a story travelled and how the account changed along the way. |
 | **Relics** | Illustrated objects and manuscripts, their makers, their owners and the dreams that inspired them. |
-| **Dream Bestiary** | Recurring apparitions, regional interpretations, disputed sightings and the evidence behind each name. |
+| **Dream Bestiary** | Apparitions preserved in workshop accounts, their sightings and the objects they inspired. |
 
 ## The Dream Engine
 

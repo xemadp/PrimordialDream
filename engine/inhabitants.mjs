@@ -18,9 +18,9 @@ const outside={closed:0, local:1, mixed:4, crossroads:7};
 const exposure={secret:0,rare:1,guild:3,common:6,ubiquitous:8};
 const scale=[0,1,2,3,4,5,6,7];
 
-export function resident(world,personSeed) {
+export function resident(world,personSeed,home) {
   validateSeed(personSeed);
-  const town=world.towns[(personSeed>>>3)%world.towns.length];
+  const town=world.towns[home??((personSeed>>>3)%world.towns.length)];
   const realm=world.realms[town.realm];
   const family=stream(world.worldSeed,personSeed>>>1,201);
   const culture=family(scale)<outside[realm.mix]?family(cultures.filter(c=>c!==realm.culture)):realm.culture;

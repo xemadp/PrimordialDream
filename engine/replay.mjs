@@ -1,12 +1,17 @@
+import { geography } from './ages.mjs';
+import { edition } from './edition.mjs';
 import { advance, biographyAt } from './chronicle.mjs';
 import { selected } from './calendar.mjs';
 
 // Each cursor owns its queues and world. Only a structured clone may leave
 // the worker. A second cursor lets the map go backwards without losing today.
 export function replaySession(){
+  const canonical=edition();
   const cursors=[];
   let lookup;
-  return function replay({seed,night,view='reading',id,follow=false,figure,end}){
+  return function replay(request){
+    const {seed,night,view='reading',id,follow=false,figure,end}=request;
+    if(geography(seed))return {data:canonical(request),steps:0};
     let state=cursors.filter(c=>c.world.worldSeed===seed&&c.world.night<=night)
       .sort((a,b)=>b.world.night-a.world.night)[0];
     const start=state?.world.night??-1;

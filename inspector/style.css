@@ -210,3 +210,55 @@ select,textarea,legend{margin:7px 0}
 #replaying button{margin:auto}
 #replaying[open],#replaying[open]::backdrop{animation:wait-for-replay .16s step-end}
 @keyframes wait-for-replay{from{opacity:0}to{opacity:1}}
+
+/* The public history stays visually distinct from a sleeper's own words. */
+#dispatch{padding:5px 12px;background-color:#100e21}
+#dispatch h3{margin:0;color:#ffdea4;font-size:30px}
+#dispatch .row{flex-wrap:wrap;gap:4px}
+#dispatch small,#leaves small{color:#cbabd9;font:19px/1.3 var(--pixel)}
+#dispatch button{font-size:20px;padding:5px 0}
+#dispatch #headline{width:100%;margin-top:7px;padding:9px 0;text-align:left;border-block:1px solid #55395d;color:#f6dfea;font:16px/1.55 var(--reading)}
+#dispatch #live{color:#aed9ce}
+#leaves .lookup{width:100%;border:1px solid var(--line);font:20px var(--pixel);margin:8px 0}
+#leaves .arms{width:51px;height:auto;float:right;margin:4px 10px}
+#leaves .portrait{width:54px;height:54px}
+#leaves section{display:flow-root}
+#leaves .relicHero{margin-top:12px}
+#mapYears select{font:19px var(--pixel);max-width:100%;background:#160f21}
+@media(max-width:740px){
+  #dispatch{padding:4px}
+  #dispatch #headline{font-size:15px}
+  #dispatch h3{font-size:24px}
+  #dispatch button{font-size:18px}
+}
+#terrain button[hidden],#dispatch[hidden],.explore button[hidden],#dispatch button[hidden]{display:none}
+#town .skyline{width:100%;max-width:700px;margin:6px auto 14px}
+#mapYears small{display:block;width:100%;text-align:center}
+@media(max-width:810px){
+  .rail{display:flex}
+  .explore{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px}
+  .explore h3{grid-column:1/-1}
+  .explore button{justify-content:center;text-align:center;border:1px solid #342444}
+  #seeds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:0 6px}
+  #seeds h3,#seeds #error{grid-column:1/-1}
+  #seeds label{flex-direction:column;align-items:start;margin:0}
+  #seeds input{width:100%;margin:0}
+  #seeds button{grid-column:1/-1;margin:0}
+  #terrain{min-width:620px}
+}
+#jumpRow:not([hidden]){display:flex;align-items:center;gap:4px;flex-wrap:wrap;margin-bottom:8px}
+#jumpRow input{width:7ch;border:1px solid var(--line);font:20px var(--pixel);padding:4px}
+#jumpRow small{font:18px var(--pixel);color:#c1a8cd}
+#mapYears input[type=range]{width:min(270px,90%);accent-color:#e8c597}
+#mapYears output{font:18px var(--pixel)}
+@media(max-width:810px){
+  main{display:flex;flex-direction:column}
+  .rail{display:contents}
+  .folio{order:1}
+  #seeds{order:2}
+  #notice{order:3}
+  .explore button{padding:5px 2px}
+}
+@media(max-width:810px){
+  .explore:has(#find:not([hidden])) #compare{grid-column:1/-1}
+}

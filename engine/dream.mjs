@@ -1,3 +1,5 @@
+import { geography, timeline } from './ages.mjs';
+import { reading } from './generations.mjs';
 import { snapshot, biographyAt } from './chronicle.mjs';
 import { dreamScenes } from './scenes.mjs';
 import { associations } from './associations.mjs';
@@ -76,6 +78,11 @@ export function dreamFor(person, seed) {
 }
 
 export function generate(seed, personSeed = personFor(seed), worldSeed, night) {
+  if(night!==undefined&&geography(worldSeed)){
+    const data=reading(timeline(worldSeed,night),personSeed);
+    if(!data)throw RangeError('Choose a living adult on this night');
+    return dreamFor(data.reader,seed);
+  }
   if(night!==undefined)return dreamFor(biographyAt(snapshot(worldSeed,night),personSeed),seed);
   if(worldSeed!==undefined) return dreamFor(inhabitant(continent(worldSeed),personSeed),seed);
   return dreamFor(life(personSeed), seed);

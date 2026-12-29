@@ -1,3 +1,4 @@
+import { related, yearEntries } from './history-index.mjs';
 import { bestiary } from './bestiary.mjs';
 import { cabinet } from './cabinet.mjs';
 import { inhabitant } from '../engine/inhabitants.mjs';
@@ -202,10 +203,10 @@ export function records(world,person,visit,openMap,start){
     const line=add(body,'section','');
     add(line,'b',dateOf(e.night)+' · '+world.towns[e.town].name);
     add(line,'p',e.fact);
-    const tale=world.tales.find(t=>t.origin===(e.whisper?.root??id));
+    const tale=related(world.tales,'origin',e.whisper?.root??id)[0];
     if(tale)button(line,'Follow the '+tale.image+' ›',()=>trail(tale));
     if(e.type==='traveller'||e.type==='emblem'){
-      for(const r of world.relics.filter(r=>r.markRecord===id))
+      for(const r of related(world.relics,'markRecord',id))
         button(line,'Mark on '+r.name,()=>relic(r.id));
     }
     if(e.relic!==undefined)button(line,'Relic · '+world.relics[e.relic].name,()=>relic(e.relic));
@@ -238,7 +239,7 @@ export function records(world,person,visit,openMap,start){
       button(body,dateOf(item.night)+' · '+item.fact,()=>chain(item.id));
     }
     if(e.cause!==undefined){add(body,'b','Earlier');link(world.records[e.cause])}
-    const effects=world.records.filter(other=>other.cause===id);
+    const effects=related(world.records,'cause',id);
     if(effects.length){add(body,'b','Consequences');effects.forEach(link)}
     button(body,'Map at this date',()=>{dialog.close();openMap(e.town,e.night)});
     button(body,'Year '+e.year,()=>{when=e.year;filter=place='all';show(chronicle)});
@@ -257,7 +258,7 @@ export function records(world,person,visit,openMap,start){
     select('Year',Array.from({length:world.year-year+1},(_,i)=>[world.year-i,world.year-i]),when,v=>when=Number(v));
     select('Settlement',[['all','All settlements'],...world.towns.map(t=>[t.id,t.name])],place,v=>place=v);
     select('Event kind',[['all','All events'],['dream','After dreams'],['whisper','Whispers'],['public','Public affairs'],['wish','Decisions'],['birth','Births'],['death','Deaths'],['traveller','Beyond the map'],['refuge','Refugees'],['emblem','Workshop marks'],['wildlife','Wildlife'],['market','Markets'],['arts','Magic & industry']],filter,v=>filter=v);
-    const rows=world.records.filter(e=>e.year===when&&(place==='all'||e.town===Number(place))&&
+    const rows=yearEntries(world.records,when).filter(e=>(place==='all'||e.town===Number(place))&&
       (filter==='all'||e.type===filter||(filter==='public'?!e.wish&&!e.whisper:!!e[filter]))).reverse();
     if(!rows.length)add(body,'p','No entries for this selection.');
     let shown=0;

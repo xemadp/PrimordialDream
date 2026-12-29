@@ -1,12 +1,13 @@
-import { snapshot } from '../engine/chronicle.mjs';
+import { load } from './replay.mjs';
 import { dateOf, days } from '../engine/calendar.mjs';
 import { relief } from './relief.mjs';
 import { portrait } from './portrait.mjs';
 import { neighbours, resident } from '../engine/inhabitants.mjs';
 
 const colors=['#ffc190','#aad5ff','#e599b2','#99e4ce','#ffe593','#d5a5ff'];
-export function atlas(latest,person,visit,townId=person.townId,night=latest.night,key) {
-  const world=night===latest.night?latest:snapshot(latest.worldSeed,night);
+export async function atlas(latest,person,visit,townId=person.townId,night=latest.night,key) {
+  const world=night===undefined?latest:await load({view:'map',seed:latest.worldSeed,night,figure:key});
+  if(!world)return;
   const dialog=document.getElementById('atlas');
   const terrain=document.getElementById('terrain');
   const town=document.getElementById('town');
@@ -135,12 +136,18 @@ export function atlas(latest,person,visit,townId=person.townId,night=latest.nigh
     if(history.length>8){
       const earlier=add(town,'details','');
       add(earlier,'summary','Earlier years');
-      let offset=8;
+      let offset=8,end=t.earlier;
       const more=add(earlier,'button','Older entries');
-      function older(){
+      async function older(){
+        if(offset===history.length&&end){
+          const batch=await load({view:'history',seed:world.worldSeed,night,id:t.id,end});
+          if(!batch)return;
+          history.push(...[...batch].reverse());
+          end-=batch.length;
+        }
         for(const h of history.slice(offset,offset+30))add(earlier,'div',label(h));
-        offset+=30;
-        if(offset<history.length)earlier.append(more);
+        offset=Math.min(history.length,offset+30);
+        if(offset<history.length||end)earlier.append(more);
         else more.remove();
       }
       more.onclick=older;

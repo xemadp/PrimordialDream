@@ -157,10 +157,10 @@ function circulate(w,item,at,draw,battles){
   return change(w,item,at,action,draw(locals));
 }
 
-export function collection(w){
-  w.relics=[];
-  const active=new Set(),pending=[];
-  let cursor=0;
+export function collection(w,state={}){
+  w.relics??=[];
+  const active=state.active??=new Set(),pending=state.pending??=[];
+  state.cursor??=0;
   function make(p,at,form,event,vision){
     const item=craft(w,p,at,w.relics.length,form,vision);
     w.relics.push(item);
@@ -174,8 +174,8 @@ export function collection(w){
   }
   return (at,dream)=>{
     const draw=stream(w.worldSeed,at,82734);
-    const events=w.records.slice(cursor);
-    cursor=w.records.length;
+    const events=w.records.slice(state.cursor);
+    state.cursor=w.records.length;
     const battles=new Map();
     for(const e of events)if(e.type==='battle'&&e.actors)
       for(const id of e.actors)battles.set(w.people[id].townId,e);

@@ -70,13 +70,14 @@ function passOn(w,tale,carrier,at,note){
 
 // Work only on live chains and the previous season's incidents. Each telling
 // must come after its parent. Bound both the frontier and the tale's lifespan.
-export function whisperNetwork(w,note){
-  w.tales=[];
-  let active=[],cursor=0;
+export function whisperNetwork(w,note,state={}){
+  w.tales??=[];
+  state.active??=[];
+  state.cursor??=0;
   return at=>{
     const candidates=[];
-    while(cursor<w.records.length&&w.records[cursor].night<at){
-      const e=w.records[cursor++];
+    while(state.cursor<w.records.length&&w.records[state.cursor].night<at){
+      const e=w.records[state.cursor++];
       if(rumours[e.type]&&e.actors?.length)candidates.push(e);
     }
     if(candidates.length&&at%180===90){
@@ -87,10 +88,10 @@ export function whisperNetwork(w,note){
         const sign=['traveller','emblem'].includes(event.type)?w.people[event.actors[0]].emblem:undefined;
         const tale={origin:event.id,kind:event.type,sign,image:sign??rumours[event.type][0][0],path:[]};
         w.tales.push(tale);
-        active.push({...tale,known:new Set(event.actors),next:[{id:draw(witnesses),record:event.id,due:at}]});
+        state.active.push({...tale,known:new Set(event.actors),next:[{id:draw(witnesses),record:event.id,due:at}]});
       }
     }
-    active=active.filter(tale=>{
+    state.active=state.active.filter(tale=>{
       const waiting=tale.next;
       tale.next=[];
       for(const carrier of waiting){

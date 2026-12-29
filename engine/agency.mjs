@@ -144,10 +144,9 @@ function resolve(t,realm,p,q,goal,at,draw,note,dream){
 export function pursue(w,t,at,adults,kin,note,dream){
   const realm=w.realms[t.realm];
   for(const p of adults){
-
-    const recent=p.log.at(-1);
+    const recent=p.log[p.log.length-1];
     const bereaved=recent?.type==='mourning'&&recent.night===at;
-    const obsolete=w.people[p.plan?.other]?.death||(p.plan?.key==='court'&&p.spouse!==undefined);
+    const obsolete=(p.plan?.other!==undefined&&w.people[p.plan.other].death)||(p.plan?.key==='court'&&p.spouse!==undefined);
     const inspired=dream?.id===p.personSeed;
     if(!inspired&&!bereaved&&!obsolete&&p.plan&&at<p.plan.due)continue;
     const draw=stream(w.worldSeed,p.personSeed,at+70913);

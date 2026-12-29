@@ -1,3 +1,4 @@
+import { related } from './history-index.mjs';
 import { year } from '../engine/world.mjs';
 import { dateOf, days } from '../engine/calendar.mjs';
 import { renown } from '../engine/crafts.mjs';
@@ -185,7 +186,7 @@ export function cabinet(world,{body,dialog,heading,add,button,read,chain,face,tr
       button(claims,'Claimed at '+town(c.town),()=>{dialog.close();openMap(c.town,c.night)});
     }
     if(!tale&&!r.claims.length)add(claims,'p','No accounts have travelled yet.');
-    const others=items.filter(q=>q.maker===r.maker&&q!==r);
+    const others=related(items,'maker',r.maker).filter(q=>q!==r);
     if(others.length){
       add(body,'b','From the same hand');
       for(const q of others)button(body,q.name+' · #'+q.id,()=>detail(q));

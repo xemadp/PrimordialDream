@@ -16,6 +16,8 @@ The world advances one fictional night every 30 minutes. A year lasts 360 nights
 
 Each of the 24 settlements has at least 320 residents. Children grow up, inherit trades and start families. Travellers bring stories and customs from beyond the map. A change of ruler can affect who learns magic, while a failed harvest can reshape relationships far from the fields.
 
+The browser reconstructs history in the background and keeps recent readings in memory while the page is open. Moving forward from a simulated date reuses that history. You can stop a long replay and keep reading the previous dream.
+
 ## Exploring the archive
 
 | View | What you can investigate |

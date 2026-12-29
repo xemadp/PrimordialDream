@@ -1,6 +1,6 @@
-import { records } from './records.mjs';
-import { snapshot, biographyAt } from '../engine/chronicle.mjs';
-import { currentNight, dateOf, days, selected } from '../engine/calendar.mjs';
+import { records as displayRecords } from './records.mjs';
+import { load, cancelReplay } from './replay.mjs';
+import { currentNight, dateOf, days } from '../engine/calendar.mjs';
 import { portrait } from './portrait.mjs';
 import { atlas } from './atlas.mjs';
 import { continent } from '../engine/world.mjs';
@@ -38,6 +38,10 @@ function add(parent,type,text){
   parent.append(el);
   return el;
 }
+async function records(current,person,visit,map,start){
+  const archive=await load({view:'records',seed:current.worldSeed,night:current.night});
+  if(archive&&current===world)displayRecords(archive,person,visit,map,start);
+}
 function inspect(d){
   const p=d.person;
   const panels=$('panels');
@@ -71,7 +75,7 @@ function inspect(d){
     if(f){
       const entry=world.bestiary.find(e=>e.key===f.key);
       section('Apparition','eye',[[f.shape+' · '+f.mark,
-        entry?entry.accounts.length+' earlier accounts':'No earlier match in the seasonal archive',
+        entry?entry.count+' earlier accounts':'No earlier match in the seasonal archive',
         entry&&{label:'Bestiary',run:()=>records(world,p,visitRecord,openAtlas,{figure:f.key})}]]);
     }
     const objects=[...new Set(d.scenes.map(s=>s.relic).filter(id=>id!==undefined))];
@@ -92,9 +96,7 @@ function inspect(d){
     const sibling=p.relationships[0];
     const relative=world.people?.[sibling.personSeed];
     const last=relative?.death?relative.death.night-1:world.night;
-    const past=last>=0&&last!==world.night?snapshot(world.worldSeed,last):world;
-    const other=last===undefined?inhabitant(world,sibling.personSeed):
-      last<0?null:biographyAt(past,sibling.personSeed);
+    const other=last===undefined?inhabitant(world,sibling.personSeed):world.sibling;
     function perspective(person){
       for(let seed=0;seed<128;seed++){
         const reading=dreamFor(person,seed);
@@ -102,7 +104,12 @@ function inspect(d){
           return {label:'Read '+person.name+'’s dream · '+seed,run:()=>show(person.personSeed,seed,true,world.worldSeed,person.night??'')};
       }
     }
+    const lateSibling=async()=>{
+      const past=await load({seed:p.worldSeed,night:last,id:sibling.personSeed});
+      if(past?.reader)perspective(past.reader)?.run();
+    };
     section('Shared event','star',[
+      ...(!other&&last>=0?[[sibling.name,'Died · '+dateOf(last+1),{label:'Read shared memory',run:lateSibling}]]:[]),
       [world.name+' · '+town.name+' · '+e.year,town.event.fact+' — '+town.event.institution],
       ...[p,other].filter(Boolean).map(person=>{
         const memory=person.history.find(h=>h.publicId===e.publicId);
@@ -172,7 +179,7 @@ function persist(){
 function valid(value){
   return /^[0-9]{1,10}$/.test(value) && Number(value)<=4294967295;
 }
-function show(person,seed,push=true,land=world?.worldSeed??'',night=world?.night??'',prepared){
+async function show(person,seed,push=true,land=world?.worldSeed??'',night=world?.night??'',prepared){
   const dated=land!==''&&night!=='';
   if(!valid(person)||!valid(seed)||(land!==''&&!valid(land))||(dated&&(!valid(night)||Number(night)>360000))){
     $('error').textContent='Use whole numbers up to 4294967295. Night runs from 0 to 360000.';
@@ -181,13 +188,17 @@ function show(person,seed,push=true,land=world?.worldSeed??'',night=world?.night
   const when=dated?Number(night):undefined;
   let next=prepared??world;
   if(land==='')next=undefined;
-  else if(next?.worldSeed!==Number(land)||next?.night!==when)
-    next=dated?snapshot(Number(land),when):continent(Number(land));
+  else if(dated){
+    if(next?.worldSeed!==Number(land)||next?.night!==when||next.reader?.personSeed!==Number(person)){
+      next=await load({seed:Number(land),night:when,id:Number(person)});
+      if(!next)return;
+    }
+  }else if(next?.worldSeed!==Number(land)||next?.night!==undefined)next=continent(Number(land));
   if(dated){
     const row=next.people[Number(person)];
-    if(!row||row.death||row.age<18){
+    if(!next.reader){
       $('error').textContent=(row?.death?'Died on '+dateOf(row.death.night)+'. ':'No adult record on this night. ')+
-        'Try person '+selected(next)+' or clear Night for the archive.';
+        'Try person '+next.selected+' or clear Night for the archive.';
       return false;
     }
   }
@@ -205,7 +216,7 @@ function show(person,seed,push=true,land=world?.worldSeed??'',night=world?.night
   $('date').textContent=dated?dateOf(when)+' · Night '+when:'Archive · 461';
   $('past').disabled=!dated||when<days;
   $('future').disabled=!dated||when>360000-days;
-  d=dated?dreamFor(biographyAt(world,Number(person)),Number(seed)):
+  d=dated?dreamFor(world.reader,Number(seed)):
     world?dreamFor(inhabitant(world,Number(person)),Number(seed)):generate(Number(seed),Number(person));
   const p=d.person;
   key=[world?.worldSeed,p.personSeed,d.seed,when].filter(v=>v!==undefined).join('-');
@@ -214,10 +225,10 @@ function show(person,seed,push=true,land=world?.worldSeed??'',night=world?.night
   $('name').textContent=p.name;
   $('bio').textContent=[p.age+' years old',p.gender,p.race,p.trade,p.place.town,p.beyond&&'from '+p.beyond].filter(Boolean).join('  ·  ');
   portrait($('face'),world?.people?.[p.personSeed]??p);
-  $('number').textContent=(dated&&Number(land)===42&&when===currentNight(Date.now())&&selected(world)===p.personSeed&&d.seed===when?'Selected Dreamer · #':'Dream entry #')+d.seed;
+  $('number').textContent=(dated&&Number(land)===42&&when===currentNight(Date.now())&&world.selected===p.personSeed&&d.seed===when?'Selected Dreamer · #':'Dream entry #')+d.seed;
   $('prose').textContent=render(d);
   recent=[{key,name:p.name,prose:render(d)},...recent.filter(e=>e.key!==key)].slice(0,40);
-  if(push && location.hash!=='#'+key) location.hash=key;
+  if(push && location.hash!=='#'+key) history.pushState(null,'','#'+key);
   inspect(d);
   paint($('isle'),p.personSeed,p.place.culture);
   sync();
@@ -227,26 +238,46 @@ function restore(parts,push){
   return parts.length===2?show(parts[0],parts[1],push,'',''):
     show(parts[1],parts[2],push,parts[0],parts[3]??'');
 }
-function featured(){
+async function featured(){
   const night=currentNight(Date.now());
-  const live=world?.worldSeed===42&&world?.night===night?world:snapshot(42,night);
-  show(selected(live),night,false,42,night,live);
+  const live=await load({seed:42,night});
+  if(live)return show(live.selected,night,false,42,night,live);
 }
 $('tonight').onclick=()=>{
   if(location.hash)history.pushState(null,'',location.pathname+location.search);
   featured();
 };
-function navigate(){
+async function navigate(){
+  cancelReplay();
   $('atlas').close();
   $('records').close();
   const pair=location.hash.slice(1).split('-');
-  if([2,3,4].includes(pair.length)&&pair.every(valid)&&restore(pair,false))return;
-  featured();
+  if([2,3,4].includes(pair.length)&&pair.every(valid)){
+    const restored=await restore(pair,false);
+    if(restored!==false)return;
+  }
+  if(!await featured())return;
   if(location.hash)$('error').textContent='Unavailable reading. Showing the Selected Dreamer.';
 }
-window.onhashchange=()=>{if(location.hash!=='#'+key)navigate()};
+$('replaying').addEventListener('stopped',()=>{
+  if(!d){
+    show(0,0,false,42,'');
+    history.replaceState(null,'',location.pathname+location.search+'#'+key);
+  }else{
+    $('person').value=d.person.personSeed;
+    $('seed').value=d.seed;
+    $('world').value=world?.worldSeed??'';
+    $('night').value=world?.night??'';
+    if(location.hash&&location.hash!=='#'+key)
+      history.replaceState(null,'',location.pathname+location.search+'#'+key);
+  }
+});
+window.onhashchange=()=>{
+  if(location.hash!=='#'+key)navigate();
+  else cancelReplay();
+};
 setInterval(()=>{
-  if(!location.hash&&world?.night!==currentNight(Date.now())&&!modal.open&&!$('atlas').open&&!$('records').open&&!$('seeds').contains(document.activeElement))
+  if(!$('replaying').open&&!location.hash&&world?.night!==currentNight(Date.now())&&!modal.open&&!$('atlas').open&&!$('records').open&&!$('seeds').contains(document.activeElement))
     featured();
 },15000);
 $('seeds').onsubmit=e=>{e.preventDefault();show($('person').value,$('seed').value,true,$('world').value,$('night').value)};
@@ -260,13 +291,14 @@ $('map').onclick=()=>openAtlas();
 $('bestiary').onclick=()=>records(world,d.person,visitRecord,openAtlas,'bestiary');
 $('relics').onclick=()=>records(world,d.person,visitRecord,openAtlas,'relics');
 $('lives').onclick=()=>records(world,d.person,visitRecord,openAtlas);
-function travel(land,night){
-  const next=snapshot(land,night);
-  const row=next.people[d.person.personSeed];
-  const same=row&&!row.death&&row.age>=18;
-  const kin=row?[row.spouse,...row.children,...row.parents,row.personSeed<192?row.personSeed^1:null]
-    .map(id=>next.people[id]).find(q=>q&&!q.death&&q.age>=18):null;
-  const id=same?row.personSeed:kin?.personSeed??selected(next);
+async function travel(land,night){
+  const previous=d.person.personSeed;
+  const next=await load({seed:land,night,id:previous,follow:true});
+  if(!next)return;
+  const row=next.people[previous];
+  const id=next.reader.personSeed;
+  const same=previous===id;
+  const kin=next.related;
   const oldSeed=d.seed;
   show(id,oldSeed,true,land,night,next);
   if(!same){
@@ -288,7 +320,7 @@ $('nextWorld').onclick=()=>{
 };
 $('another').onclick=()=>show(d.person.personSeed,(d.seed+1)>>>0);
 function adults(){
-  return world.people.filter(p=>p&&!p.death&&p.age>=18).map(p=>p.personSeed);
+  return world.adults;
 }
 $('new').onclick=()=>{
   const id=d.person.personSeed;

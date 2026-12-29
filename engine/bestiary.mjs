@@ -48,9 +48,9 @@ export function apparition(p,s,seed){
     inherited:!!known,source:known?.key,pose:draw([0,1,2,3]),ink:known?.ink??variant(hues)};
 }
 
-export function register(w){
-  w.bestiary=[];
-  const index=new Map(),similar=new Map();
+export function register(w,state={}){
+  w.bestiary??=[];
+  const index=state.index??=new Map(),similar=state.similar??=new Map();
   return (at,d)=>{
     const f=d?.figure;
     if(!f)return;

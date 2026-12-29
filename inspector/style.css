@@ -205,3 +205,8 @@ select,textarea,legend{margin:7px 0}
 .census button{min-width:36px}
 #town .census+section button{width:50%;overflow-wrap:anywhere}
 @media(max-width:600px){#town .census+section button{width:100%}}
+#replaying{width:fit-content;padding:20px 36px;text-align:center}
+#replaying p{margin:0 0 12px;color:#ffdc99}
+#replaying button{margin:auto}
+#replaying[open],#replaying[open]::backdrop{animation:wait-for-replay .16s step-end}
+@keyframes wait-for-replay{from{opacity:0}to{opacity:1}}

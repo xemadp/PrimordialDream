@@ -1,3 +1,4 @@
+import { article } from './english.mjs';
 import { stream } from './world.mjs';
 import { days } from './calendar.mjs';
 import { rumours, localTales } from './folklore.mjs';
@@ -35,17 +36,19 @@ function passOn(w,tale,carrier,at,note){
   const claim=changed||!prior?claims[level]:prior.claim;
   const embellish=level>0&&draw([false,false,true]);
   const ending=embellish?localTales[w.realms[town.realm].culture]:changed?'':prior?.ending??'';
-  const words=claim+(ending?', and '+ending:'');
+  const object=w.relics?.[w.records[tale.origin].relic];
+  const figure=prior?prior.figure:object?.dream?.figure;
+  const words=claim+(ending?', and '+ending:'')+(figure?', and the carving showed '+article(figure.body)+' with '+figure.mark:'');
   const doubt=p.temper==='cautious'||p.trust[teller.personSeed]<0;
   const detail=draw(doubt?['I never believed it when '+teller.name+' said that ','Could it be true that ']:
     [teller.name+' told me that ','I kept hearing that ','They said that '])+words;
   const message=detail+(detail.startsWith('Could it')?'?':'.');
-  const whisper={root:tale.origin,level,claim,ending,words,road:road?.id,mode:road?.mode,
+  const whisper={figure,root:tale.origin,level,claim,ending,words,road:road?.id,mode:road?.mode,
     change:!prior?'First telling':words===prior.words?'Repeated':changed?'Changed':'Local variation'};
   const fact=teller.name+' told '+p.name+' the story of the '+token[0];
   const record=note(town,at,fact,{type:'whisper',cause:carrier.record,actors:[carrier.id,p.personSeed],whisper});
   // The listener has no access to the chain of earlier speakers or the root.
-  p.heard.push({night:at,record,relic:w.records[tale.origin].relic,type:'whisper',kind:'sign',other:carrier.id,
+  p.heard.push({night:at,record,figure,relic:w.records[tale.origin].relic,type:'whisper',kind:'sign',other:carrier.id,
     fact:'heard from '+teller.name+' that '+words,detail:message,image:token[0],token,
     feelings:doubt?['doubt','fear']:['wonder','dread'],
     motive:['find out what happened','passing on a lie']});

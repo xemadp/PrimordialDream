@@ -53,6 +53,14 @@ Open **Relics** on a dated reading. Search by object, inscription, owner or numb
 
 The archive distinguishes dreams remembered by the simulation from other readings you can explore. A manuscript preserves its writer’s account. A whisper may be mistaken. Some objects seem to carry something of the last person who held them.
 
+## Dream Bestiary
+
+[Visit world 42 on night 2,800](https://xemadp.github.io/PrimordialDream/#42-81-7-2800). Open **Bestiary** and search for **Parzeldar**. A paper stag picked at a loose thread in the sky in Krazzam. See what the other sleepers made of its two ash spines. Choose **Map sightings** and step back a year to see which accounts had arrived by then.
+
+Each season the archive samples up to three sleepers. Two different witnesses must describe matching features before a figure earns a name. Recognizable borrowings from a previous encounter, a carving or a story don't count toward that threshold. Some accounts disagree over the number of eyes. Others may have mistaken one figure for another.
+
+A world's seed shapes its trade goods, wildlife, sacred names and workshop designs. As years pass, makers change their ornament and dreamers remember older forms. Follow the downy adder from the Bestiary back to the two carvings in Morggol.
+
 ## Keep a journal
 
 **Save** keeps the original wording in your browser’s journal, even if a later version tells the dream differently. **Review dream** lets you add a private rating, tags and notes. Export the journal before clearing browser data or switching devices.

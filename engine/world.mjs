@@ -1,3 +1,4 @@
+import { heraldry, word, exportsByCulture } from './traditions.mjs';
 import { picker, validateSeed } from './random.mjs';
 import { cultures, homeland, regions } from './regions.mjs';
 import { turningPoints, landscapes, divineNames, mysteries, portents, beasts, markings, species, horrors } from './lore.mjs';
@@ -14,9 +15,9 @@ function shuffle(pick, values) {
   return result;
 }
 
-function covenant(pick, culture) {
+function covenant(pick, culture,local) {
   const [title,legend,rite,dissent]=pick(mysteries);
-  const god=pick(divineNames)+' of '+title;
+  const god=pick(divineNames)+'-'+word(local,culture)+' of '+title;
   return { name: regions[culture].faith, god, myth:god+' '+legend+'.', rite,
     sect:pick(['Keepers','Pilgrims','Exiles'])+' of '+title, dissent,
     schism:year-pick([31,54,76,88]) };
@@ -32,10 +33,13 @@ export function continent(worldSeed) {
   const mixes=shuffle(pick,['closed','local','local','mixed','mixed','crossroads']);
   const tiers=shuffle(pick,[1,1,2,2,3,3]);
   const realms=shuffle(pick,cultures).map((culture,id)=>{
-    const [terrain,goods,field,early,late]=landscapes[culture];
+    const [land,staple,field,early,late]=landscapes[culture];
+    const local=stream(worldSeed,id,13256);
+    const goods=local([staple,staple,...exportsByCulture[culture]]);
+    const terrain=local(['wind-scoured','fogbound','sunken','storm-beaten','frostbound','hazy','sacred','walled','forsaken','contested'])+' '+land;
     const tier=tiers[id];
     return {id,culture,terrain,goods,field,tier, technology:tier===1?early:late,
-      magic:magic[id],mix:mixes[id],faith:covenant(pick,culture),
+      magic:magic[id],mix:mixes[id],faith:covenant(pick,culture,stream(worldSeed,id,9187)),
       power:tier+(culture==='Varkesh Marches'?2:0)+pick([0,1,2])};
   });
   const towns=[], used=new Set();
@@ -47,12 +51,13 @@ export function continent(worldSeed) {
       if(used.has(base.town)) base.town+=' '+(id+1);
       used.add(base.town);
       const x=(realm.id%3)*2+i%2, y=Math.floor(realm.id/3)*2+Math.floor(i/2);
-      const common=draw(beasts), wild=draw(markings)+' '+draw(species);
+      const common=draw(beasts), marking=draw(markings), animal=draw(species);
       const horror=draw(odds)===0?draw(horrors):null;
-      towns.push({id,realm:realm.id,name:base.town,size:i===0?'capital':base.size,
+      const signs=heraldry(stream(worldSeed,id,29371),realm.culture);
+      towns.push({signs,id,realm:realm.id,name:base.town,size:i===0?'capital':base.size,
         x:60+x*120+draw([-5,0,5]), y:53+y*88+draw([-9,0,9]),
         room:base.room, founded:year-145-draw([0,19,31,42,73,102]),
-        fauna:{common,wild,horror}, routes:[]});
+        fauna:{common:marking+' '+common,wild:signs.wild+' and '+signs.pigment+'-eyed '+animal,horror}, routes:[]});
     }
   }
   const roads=[];
@@ -97,7 +102,7 @@ export function continent(worldSeed) {
       {year:when+1,fact:crisis.institution+' was chartered'},
     ];
   }
-  return {worldSeed,name,year,climate,realms,towns,roads,portent:stream(worldSeed,0,636)(portents)};
+  return {worldSeed,name:name.slice(0,3)+word(stream(worldSeed,1,382),realms[0].culture).toLowerCase().slice(1),year,climate,realms,towns,roads,portent:stream(worldSeed,0,636)(portents)};
 }
 
 const odds=Array.from({length:64},(_,i)=>i);

@@ -32,6 +32,24 @@ export const forms={
   scroll:[1,'the crackle of a seal','a thumbprint in red wax']
 };
 
+const uses={
+  sword:['execution sword','oath blade','sabre','longsword','duelling blade'],
+  dagger:['skinning knife','dirk','stiletto','sacrificial knife','boot knife'],
+  shield:['buckler','tower shield','kite shield','round shield'],
+  helm:['war mask','burial helm','visored helm','crowned helm'],
+  ring:['signet','mourning ring','vow ring','poison ring','betrothal ring'],
+  pendant:['pilgrim badge','locket','protective charm','amulet','reliquary'],
+  key:['gate key','strongbox key','prison key','shrine key','crypt key'],
+  mirror:['scrying glass','hand mirror','votive mirror','polished disc'],
+  spoon:['medicine spoon','tasting spoon','feast spoon','spice measure'],
+  chalice:['libation cup','loving cup','goblet','poison cup'],
+  icon:['household idol','votive figure','ancestor carving','shrine effigy'],
+  horse:['toy charger','funeral horse','toy foal','processional horse'],
+  lute:['pilgrim lute','court lute','bass lute','mourning lute'],
+  panel:['altar panel','painted screen','portrait panel','votive painting'],
+  book:['codex','bound volume','folio','chapbook'],
+  scroll:['sealed roll','vellum scroll','prayer roll','illuminated scroll']
+};
 const genres=['diary','unsent letter','temple scripture','book of remedies','confession','prophecy','annals','lament','forbidden tract'];
 function manuscript(w,p,at,pick){
   const town=w.towns[p.townId],faith=w.realms[town.realm].faith;
@@ -70,27 +88,43 @@ export function craft(w,maker,at,id,form,dream){
   const material=form==='scroll'?'vellum':supplies[slot];
   const grade=pick(maker.workshop||maker.mentor!==undefined?['fine','fine','masterwork']:town.stock<2?['rough','plain']:['plain','plain','fine','masterwork']);
   const gem=grade==='masterwork'?school[2]:null;
-  const motif=dream?'the '+dream.object:pick(school.slice(4));
-  const noun=form==='horse'?'toy horse':form==='panel'?'painted panel':form==='icon'?'carved idol':form;
+  const tradition=dream?'the '+dream.object:pick(school.slice(4));
+  const ornament=stream(w.worldSeed,id,90213);
+  const {word,seal,wild}=town.signs;
+  const figure=dream?.figure;
+  const subjectImage=figure?article(figure.shape)+' with '+figure.mark:dream?tradition:
+    ornament([tradition,'the '+wild,'the '+seal,source.signs.animal+' tracks',town.event.image]);
+  const border=ornament(['a wreath of','a spiral of','an arch of','a knot of','three rings of','a lattice of','a maze of','a border of'])+' '+
+    ornament(['fish bones','hands','rushes','stars','ivy','thorns','eyes','wings','cranes','keys','teeth','petals','bees','scales','waves','feathers']);
+  const motif=subjectImage+' '+ornament(['framed by','beneath','inside','entangled in','surrounded by'])+' '+border;
+  const era=stream(w.worldSeed,town.id,57131+Math.floor(at/3600));
+  const style=era(['fluted','twin','knotted','spiral','barbed','braided','stepped','beaded','ridged','reeded','scalloped','twisted']);
+  const noun=ornament([form==='horse'?'toy horse':form==='panel'?'painted panel':form==='icon'?'carved idol':form,...uses[form]]);
   const epithet=pick(['the Last','the Silent','the Seven','the Sleeping','the Blind','the Hollow','the Ashen','the Wandering']);
   const subject=pick(epithet==='the Seven'?['Sisters','Wells','Gates','Hounds','Witnesses']:['Keeper','Moon','Bride','Dawn','Pilgrim','Orchard','Tower','King']);
   const title=cap(writing?.genre??noun);
-  const name=stream(w.worldSeed,id,53875)([
+  const oldName=stream(w.worldSeed,id,53875)([
     title+' of '+epithet+' '+subject,
     maker.name+'’s '+title,
     title+' of '+town.name,
     title+' of '+(dream?'the '+cap(dream.object):epithet+' '+subject)
   ]);
+  const byname=ornament([word,source.signs.word,maker.name,town.name,region.ruler]);
+  const name=figure?byname+' · '+title+' of the '+cap(figure.shape):ornament([oldName,
+    title+' of the '+cap(seal),byname+' · '+title+' of '+epithet+' '+subject,
+    byname+'’s '+cap(material)+' '+title,title+' of the '+cap(wild),title+' of '+byname+' · '+cap(border)]);
   const roll=pick(Array.from({length:100},(_,i)=>i));
   const power=roll<(maker.knowsMagic?10:4)?pick(['echo','binding','hunger']):null;
-  const inscription=pick(['Remember me at the turning of the year','What is given must return','I have seen the other shore',
+  const line=pick(['Remember me at the turning of the year','What is given must return','I have seen the other shore',
     'Let no hand close over mine','Keep one light for the road',maker.name+' of '+town.name,'For the eyes of '+region.faith.god]);
-  const object=form==='icon'?material+' idol':material+' '+noun;
+  const inscription=ornament([line,ornament(['Carry','Bury','Remember','Seek','Hide','Return','Guard'])+' the '+seal+
+    ornament([' before winter',' when the bells fall silent',' beneath the threshold',' for '+byname,' at the gates of '+source.name,' until '+maker.name+' returns'])]);
+  const object=material+' '+noun;
   const medium=form==='scroll'?'vellum':form==='book'?material+' boards':material;
   return {id,worldSeed:w.worldSeed,name,noun,form,material,grade,gem,motif,inscription,
-    description:cap(article(noun))+' from '+town.name+', made with '+medium+'. '+maker.name+' depicted '+motif+' in '+school[3]+'.',
+    description:cap(article(noun))+' from '+town.name+', made with '+medium+'. '+'A '+style+' border surrounds the work. '+maker.name+' depicted '+motif+' in '+school[3]+'.',
     resource:source.id,culture:region.culture,maker:maker.personSeed,origin:town.id,created:at,
-    token:[object,form==='icon'?'a chisel tapping':sound,material==='vellum'?'dry parchment':material+' dust'],detail,
+    token:[object,form==='icon'?'a chisel tapping':sound,material==='vellum'?'dry parchment':material+' dust'],detail:detail+' beside the '+style+' border',
     writing,dream,power,history:[],claims:[],sightings:[],wear:0,repairs:0,status:'held',town:town.id};
 }
 

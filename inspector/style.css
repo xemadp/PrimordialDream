@@ -198,3 +198,4 @@ select,textarea,legend{margin:7px 0}
   .relicHero canvas:not(.portrait){width:192px;margin:auto}
   #leaves .relicGrid button{font-size:18px}
 }
+.relicGrid canvas,.relicHero canvas{image-rendering:pixelated}

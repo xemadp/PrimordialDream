@@ -1,3 +1,4 @@
+import { register } from './bestiary.mjs';
 import { collection } from './relics.mjs';
 import { whisperNetwork } from './whispers.mjs';
 import { imprints } from './intentions.mjs';
@@ -59,7 +60,7 @@ export function snapshot(seed,night){
     t.devotion=0;
     t.unrest=0;
     const district=stream(seed,t.id,318);
-    t.districts=['Old','Upper','Lower'].map(prefix=>prefix+' '+district(['Lantern','Tanner’s','Copper','Ferry','Amber','Lime','Weaver’s','Ash'])+' '+district(['Ward','Steps','Gate','Row']));
+    t.districts=['Old','Upper','Lower'].map(prefix=>prefix+' '+district([t.signs.word,t.name,t.signs.animal,t.signs.pigment,'Lantern','Tanner’s','Copper','Ferry','Amber','Lime','Weaver’s','Ash'])+' '+district(['Ward','Steps','Gate','Row','Yard','Court','Market','Walk','Close','Hill','Square']));
   }
   for(const realm of w.realms){
     realm.ruler=localName(stream(seed,realm.id,930),realm.culture,new Set());
@@ -131,9 +132,11 @@ export function snapshot(seed,night){
   }
   const transmit=whisperNetwork(w,note);
   const circulate=collection(w);
+  const observe=register(w);
   for(let turn=0;turn*90<=night;turn++){
     const at=turn*90;
     const dream=turn?rememberedDream(w,at,lifeAtTurn):undefined;
+    const witnesses=turn?[dream,rememberedDream(w,at,lifeAtTurn,1),rememberedDream(w,at,lifeAtTurn,2)]:[];
     for(const realm of w.realms){
       if(turn && turn%48===0){
         realm.ruler=localName(stream(seed,realm.id,930+turn),realm.culture,new Set([realm.ruler]));
@@ -327,6 +330,7 @@ export function snapshot(seed,night){
     }
     transmit(at);
     circulate(at,dream);
+    for(const d of new Map(witnesses.filter(Boolean).map(d=>[d.id,d])).values())observe(at,d);
   }
 
   return w;
@@ -353,7 +357,7 @@ function lifeAtTurn(w,id,night){
     belief:draw(['devout','doubtful','lapsed']),means:'getting by'};
   const town=w.towns[row.townId],realm=w.realms[town.realm];
   Object.assign(p,{age:ageNow(row),name:row.name,gender:row.gender,race:row.race,culture:row.culture,night,
-    district:town.districts[id%3],god:realm.faith.god,rite:realm.faith.rite,stock:town.stock,port:town.port});
+    regionId:town.realm,district:town.districts[id%3],god:realm.faith.god,rite:realm.faith.rite,stock:town.stock,port:town.port});
   p.temper=row.temper;
   p.plan=row.plan?{...row.plan}:null;
   p.place.custom=town.custom;
@@ -392,7 +396,7 @@ function lifeAtTurn(w,id,night){
     const cause=e.cause===undefined?-1:p.history.findIndex(h=>h.record===e.cause);
     tie.attitudes.push({source,feelings:[a,b]});
     p.history.push({id:source,age,tie:tie.id,night:e.night,kind:e.kind,fact:e.fact,type:e.type,image:e.image,motive:e.feelings?e.motive:[want,fear],
-      record:e.record,token:e.token,dream:e.dream,relic:e.relic??w.records[e.record]?.relic,...(cause<0?{}:{cause})});
+      figure:e.figure??(e.type==='relic'?w.relics[e.relic]?.dream?.figure:undefined),record:e.record,token:e.token,dream:e.dream,relic:e.relic??w.records[e.record]?.relic,...(cause<0?{}:{cause})});
     let detail=e.detail;
     if(e.type==='miracle')detail+=' They called it a gift of '+p.god+'.';
     if(e.type==='curse')detail+=' The priest said we had offended '+p.god+'.';

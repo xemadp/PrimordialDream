@@ -1,3 +1,4 @@
+import { bestiary } from './bestiary.mjs';
 import { cabinet } from './cabinet.mjs';
 import { inhabitant } from '../engine/inhabitants.mjs';
 import { biographyAt, experiences } from '../engine/chronicle.mjs';
@@ -27,9 +28,15 @@ export function records(world,person,visit,openMap,start){
   let focus=person.personSeed,when=world.year,filter='all',place='all';
   const read=(id,night,seed)=>{dialog.close();visit(id,night,seed)};
   const shelf=cabinet(world,{body,dialog,heading:get('recordName'),add,button,read,chain,face,trail,openMap,
-    faceLife:id=>{focus=id;show(life)}});
+    figure,faceLife:id=>{focus=id;show(life)}});
   function relic(id){show(shelf.list,false);shelf.detail(world.relics[id])}
-  const tabsByName={'Life':life,'Family':family,'Bonds':bonds,'Chronicle':chronicle,'Whispers':whispers,'Relics':shelf.list};
+  const book=bestiary(world,{body,dialog,heading:get('recordName'),add,button,read,face,openMap,relic});
+  function figure(key){
+    const e=world.bestiary.find(x=>x.key===key);
+    show(book.list,!e);
+    if(e)book.detail(e);
+  }
+  const tabsByName={'Life':life,'Family':family,'Bonds':bonds,'Chronicle':chronicle,'Whispers':whispers,'Relics':shelf.list,'Bestiary':book.list};
   function show(view,draw=true){
     const row=people[focus];
     get('recordName').textContent=view===chronicle?world.name:row.name;
@@ -123,6 +130,7 @@ export function records(world,person,visit,openMap,start){
       add(line,'b',dateOf(event.night)+' · Age '+Math.floor((event.night-p.born)/days));
       add(line,'div',event.fact);
       add(line,'p',event.detail);
+      if(event.figure)button(line,'Bestiary ›',()=>figure(event.figure.key));
       if(event.relic!==undefined)button(line,'Relic · '+world.relics[event.relic].name,()=>relic(event.relic));
       if(event.record!==undefined)button(line,'Trace event ›',()=>chain(event.record));
     }
@@ -254,6 +262,7 @@ export function records(world,person,visit,openMap,start){
   }
   get('shutRecords').onclick=()=>dialog.close();
   if(typeof start==='number')relic(start);
+  else if(start==='bestiary'||start?.figure)figure(start?.figure);
   else show(start==='relics'?shelf.list:life);
   dialog.showModal();
 }

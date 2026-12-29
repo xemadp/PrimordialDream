@@ -67,6 +67,13 @@ function inspect(d){
   ]);
   if(d.scenes){
     const t=world.towns[p.townId];
+    const f=d.scenes[0].figure;
+    if(f){
+      const entry=world.bestiary.find(e=>e.key===f.key);
+      section('Apparition','eye',[[f.shape+' · '+f.mark,
+        entry?entry.accounts.length+' earlier accounts':'No earlier match in the seasonal archive',
+        entry&&{label:'Bestiary',run:()=>records(world,p,visitRecord,openAtlas,{figure:f.key})}]]);
+    }
     const objects=[...new Set(d.scenes.map(s=>s.relic).filter(id=>id!==undefined))];
     if(objects.length)section('Relics in this dream','eye',objects.map(id=>[world.relics[id].name,
       world.relics[id].description,{label:'Trace object',run:()=>records(world,p,visitRecord,openAtlas,id)}]));
@@ -192,6 +199,7 @@ function show(person,seed,push=true,land=world?.worldSeed??'',night=world?.night
   $('map').hidden=!world;
   $('compare').hidden=!dated;
   $('lives').hidden=!dated;
+  $('bestiary').hidden=!dated;
   $('relics').hidden=!dated;
   $('almanac').hidden=!world;
   $('date').textContent=dated?dateOf(when)+' · Night '+when:'Archive · 461';
@@ -245,10 +253,11 @@ $('seeds').onsubmit=e=>{e.preventDefault();show($('person').value,$('seed').valu
 function visitRecord(id,night,seed=d.seed){
   show(id,seed,true,world.worldSeed,night??'');
 }
-function openAtlas(town,night){
-  atlas(world,d.person,visitRecord,town,night);
+function openAtlas(town,night,key){
+  atlas(world,d.person,visitRecord,town,night,key);
 }
 $('map').onclick=()=>openAtlas();
+$('bestiary').onclick=()=>records(world,d.person,visitRecord,openAtlas,'bestiary');
 $('relics').onclick=()=>records(world,d.person,visitRecord,openAtlas,'relics');
 $('lives').onclick=()=>records(world,d.person,visitRecord,openAtlas);
 function travel(land,night){

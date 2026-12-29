@@ -44,10 +44,10 @@ function choose(p,t,realm,at,draw){
   return project(draw(pool),at,draw);
 }
 
-// One remembered dream per turn. Read the previous night before mutating any town.
+// The first sleeper can drive an action. Additional witnesses supply accounts. Read the previous night before mutating any town.
 // Its seed is also the night, so the exact dream remains independently readable.
-export function rememberedDream(w,at,biography){
-  const night=at-1,draw=stream(w.worldSeed,at,61781);
+export function rememberedDream(w,at,biography,sample=0){
+  const night=at-1,draw=stream(w.worldSeed,at,61781+sample*3121);
   const town=draw(w.towns);
   const eligible=town.population.filter(i=>night-w.people[i].born>=18*days);
   if(!eligible.length)return;
@@ -58,7 +58,7 @@ export function rememberedDream(w,at,biography){
   const other=person.relationships[event.tie].personSeed;
   const key=scene.topic==='loss'?'return':scene.topic==='care'?'feed':scene.topic==='debt'?'confess':
     scene.topic==='fear'?'travel':scene.visitation?'devotion':'art';
-  return {id,night,seed:night,relic:scene.relic,object:scene.object,change:scene.change,feeling:scene.feeling,
+  return {id,night,seed:night,figure:scene.figure,relic:scene.relic,object:scene.object,change:scene.change,feeling:scene.feeling,
     key,other,cause:event.record,interpretation:{
       return:'a request to call on someone left behind',feed:'a reminder of a debt of care',
       confess:'a demand to tell the truth',travel:'a warning to seek sanctuary',

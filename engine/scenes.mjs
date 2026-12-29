@@ -1,3 +1,4 @@
+import { apparition } from './bestiary.mjs';
 import { stream } from './world.mjs';
 import { associations } from './associations.mjs';
 import { pressures } from './content.mjs';
@@ -106,6 +107,7 @@ export function dreamScenes(person,seed){
       viewpoint:perspective==='shift'?(i===0?'I':'third'):perspective});
     carry=residue;
   }
+  if(!ordinary)scenes[0].figure=apparition(person,scenes[0],seed);
   return {person,source,path,seed,quest,scenes,voice,style,form,perspective,tense,
     clarity:scenes.some(s=>s.lapse)?'uncertain':'vivid',events:scenes};
 }

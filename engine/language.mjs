@@ -170,10 +170,18 @@ export function narrate(d,variant=0){
     const effect=verb(flip?alt[0]:s.effect,now,true);
     const reply=flip&&responseIndex>0?alt[responseIndex]:s.response;
     const place=placeAt(s.location);
+    const f=s.figure;
+    const sight=f&&sentence([
+      article(f.shape)+' with '+f.mark+', '+f.action,
+      'behind the '+s.object+', '+article(f.shape)+' with '+f.mark+', '+f.action,
+      cap(f.mark)+'. Then the whole shape of the '+f.shape+', '+f.action,
+      'there '+(now?'is':'was')+' '+article(f.shape)+' '+f.action+'. From its back '+(now?'rise':'rose')+' '+f.mark
+    ][f.pose]);
     if(d.form==='fragment'){
       const fragments=[object+' '+effect,place+', '+object+' '+effect,
         cap(s.location)+'. '+cap(object)+' '+effect,s.noise+'. '+cap(object)+' '+effect];
       paragraphs.push(sentence(fragments[(d.seed+variant)%fragments.length]));
+      if(sight)paragraphs.push(sight);
       if(s.dialogue.length)paragraphs.push(dialogue(s.dialogue,tie.name,now,choose,v));
       break;
     }
@@ -217,6 +225,7 @@ export function narrate(d,variant=0){
         sentence('back with '+p.name),sentence(p.name+' again')
       ])+' '+lines[index];
     }
+    if(sight)lines.push(sight);
     if(s.crossing)lines.push(...crossing(d,s,i,v,choose));
     if(s.recall){
       const memory=recall(p,s,pick);

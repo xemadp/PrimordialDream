@@ -5,7 +5,7 @@ import { portrait } from './portrait.mjs';
 import { neighbours, resident } from '../engine/inhabitants.mjs';
 
 const colors=['#ffc190','#aad5ff','#e599b2','#99e4ce','#ffe593','#d5a5ff'];
-export function atlas(latest,person,visit,townId=person.townId,night=latest.night) {
+export function atlas(latest,person,visit,townId=person.townId,night=latest.night,key) {
   const world=night===latest.night?latest:snapshot(latest.worldSeed,night);
   const dialog=document.getElementById('atlas');
   const terrain=document.getElementById('terrain');
@@ -36,7 +36,7 @@ export function atlas(latest,person,visit,townId=person.townId,night=latest.nigh
     function jump(label,target){
       const b=add(years,'button',label);
       b.disabled=night===target;
-      b.onclick=()=>atlas(latest,person,visit,townId,target);
+      b.onclick=()=>atlas(latest,person,visit,townId,target,key);
     }
     jump('− Year',Math.max(0,night-days));
     add(years,'span',dateOf(night));
@@ -44,6 +44,8 @@ export function atlas(latest,person,visit,townId=person.townId,night=latest.nigh
     jump('Reading date',latest.night);
     add(years,'small','Red · conflict or damage   /   Gold · low stores   /   Violet · shrine dissent');
   }
+  const sightings=world.bestiary?.find(e=>e.key===key)?.accounts??[];
+  if(key)add(years,'small','✧ '+key.split('-')[0]+' · '+sightings.length+' recorded sightings');
   const pins=world.towns.map(t=>{
     const pin=add(terrain,'button',(t.size==='capital'?'✦ ':'')+t.name);
     pin.style.left=points[t.id].x/4.5+'%';
@@ -53,6 +55,11 @@ export function atlas(latest,person,visit,townId=person.townId,night=latest.nigh
     if(t.population){
       pin.dataset.state=t.damage||t.unrest?'danger':t.stock<2?'hunger':t.sect?'sect':'';
       pin.title=t.population.length+' residents · '+(t.damage?'rebuilding':t.unrest?'unrest':t.stock<2?'low stores':t.sect?'dissent':'stable');
+    }
+    const n=sightings.filter(a=>a.town===t.id).length;
+    if(n){
+      pin.textContent='✧ '+n+' '+t.name;
+      pin.style.outline='1px solid #ffdc99';
     }
     pin.onclick=()=>select(t.id);
     return pin;
@@ -99,6 +106,11 @@ export function atlas(latest,person,visit,townId=person.townId,night=latest.nigh
     if(!t.population||t.festival!==undefined)add(town,'p',t.event.custom);
     add(town,'b',f.name);
     add(town,'p',f.myth+' The faithful '+f.rite+'. The '+f.sect+' teach that '+f.dissent+'.');
+    for(const a of sightings.filter(a=>a.town===id)){
+      add(town,'button',dateOf(a.night)+' · '+a.figure.shape+' ›').onclick=()=>{
+        dialog.close();visit(a.id,a.night,a.night);
+      };
+    }
     add(town,'b','Creatures');
     add(town,'p',Object.values(t.fauna).filter(Boolean).join(' · '));
     add(town,'b','Roads · dashed lines cross borders');

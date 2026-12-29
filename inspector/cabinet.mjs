@@ -17,7 +17,7 @@ function illustration(holder,r,state){
   return c;
 }
 
-export function cabinet(world,{body,dialog,heading,add,button,read,chain,face,trail,openMap,faceLife}){
+export function cabinet(world,{body,dialog,heading,add,button,read,chain,face,trail,openMap,figure,faceLife}){
   const items=world.relics,people=world.people;
   const town=i=>world.towns[i].name;
   const ownerList=r=>[...new Set(r.history.map(h=>h.owner).filter(i=>i!==null))];
@@ -117,6 +117,7 @@ export function cabinet(world,{body,dialog,heading,add,button,read,chain,face,tr
     add(info,'b',where(r));
     add(info,'div',ownerList(r).length+' recorded hands · '+r.sightings.length+' remembered dreams');
     face(info,r.maker,'Maker · life history');
+    if(r.dream?.figure)button(info,'Bestiary · '+r.dream.figure.shape,()=>figure(r.dream.figure.key));
     if(r.writing){
       const sheet=add(body,'section','');
       sheet.className='scriptLeaf';

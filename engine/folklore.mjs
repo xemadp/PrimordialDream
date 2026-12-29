@@ -1,5 +1,11 @@
 // The first claim concerns the incident. Subsequent claims belong to the teller.
 export const rumours={
+  traveller:[['stranger’s blanket','a latch sliding','road dust'],
+    'a stranger arrived after nightfall','the watch never opened the gates',
+    'there was no dust on either shoe','the stranger cast a shadow in the shape of a door'],
+  emblem:[['carved seal','a gouge biting into wood','wood shavings'],
+    'the guild adopted a foreign mark','the mark appeared on an older door',
+    'a child found the mark under a cradle','even the trees grew bark in that pattern'],
   wave:[['stranded fish','the slap of a tail','wet scales'],
     'the sea left a fish in the rafters','the fish lived on the smoke of the hearth',
     'the fish spoke with the voice of a drowned sailor','the fish named the houses the sea would take next'],

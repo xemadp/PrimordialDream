@@ -90,7 +90,8 @@ export function craft(w,maker,at,id,form,dream){
   const gem=grade==='masterwork'?school[2]:null;
   const tradition=dream?'the '+dream.object:pick(school.slice(4));
   const ornament=stream(w.worldSeed,id,90213);
-  const {word,seal,wild}=town.signs;
+  const {word,wild}=town.signs;
+  const seal=maker.emblem??town.signs.seal;
   const figure=dream?.figure;
   const subjectImage=figure?article(figure.shape)+' with '+figure.mark:dream?tradition:
     ornament([tradition,'the '+wild,'the '+seal,source.signs.animal+' tracks',town.event.image]);
@@ -123,6 +124,8 @@ export function craft(w,maker,at,id,form,dream){
   const medium=form==='scroll'?'vellum':form==='book'?material+' boards':material;
   return {id,worldSeed:w.worldSeed,name,noun,form,material,grade,gem,motif,inscription,
     description:cap(article(noun))+' from '+town.name+', made with '+medium+'. '+'A '+style+' border surrounds the work. '+maker.name+' depicted '+motif+' in '+school[3]+'.',
+    markRecord:motif.includes(seal)||inscription.includes(seal)||name.includes(cap(seal))?
+      maker.emblemSource??town.markRecord:undefined,
     resource:source.id,culture:region.culture,maker:maker.personSeed,origin:town.id,created:at,
     token:[object,form==='icon'?'a chisel tapping':sound,material==='vellum'?'dry parchment':material+' dust'],detail:detail+' beside the '+style+' border',
     writing,dream,power,history:[],claims:[],sightings:[],wear:0,repairs:0,status:'held',town:town.id};

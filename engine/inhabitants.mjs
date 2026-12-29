@@ -35,8 +35,8 @@ export function resident(world,personSeed) {
     magic:knowsMagic?local.magic:'I had only heard whispers of the old arts.',
     fields:[realm.field,...local.fields]};
   let work=occupation(pick,place,knowsMagic);
-  if(personSeed%8===0) work={trade:town.event.trade,trace:town.event.image};
-  if(personSeed%8===2) work={trade:realm.goods+' merchant',trace:'a ledger full of orders for '+realm.technology};
+  if((!world.people||personSeed<192)&&personSeed%8===0) work={trade:town.event.trade,trace:town.event.image};
+  if(personSeed%8===2&&(!world.people||personSeed<192||pick(scale)===0)) work={trade:realm.goods+' merchant',trace:'a ledger full of orders for '+realm.technology};
   return {personSeed,gender:stream(world.worldSeed,personSeed,832)(['male','female']),worldSeed:world.worldSeed,townId:town.id,name,age,race,culture,place,knowsMagic,...work};
 }
 

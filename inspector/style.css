@@ -199,3 +199,9 @@ select,textarea,legend{margin:7px 0}
   #leaves .relicGrid button{font-size:18px}
 }
 .relicGrid canvas,.relicHero canvas{image-rendering:pixelated}
+.census{border-block:1px solid var(--line);padding:8px 0;margin:6px 0;color:#e3c2ee}
+.census input,.census select{max-width:100%;margin:6px 4px 6px 0;font-size:16px}
+.census input{width:min(310px,100%)}
+.census button{min-width:36px}
+#town .census+section button{width:50%;overflow-wrap:anywhere}
+@media(max-width:600px){#town .census+section button{width:100%}}

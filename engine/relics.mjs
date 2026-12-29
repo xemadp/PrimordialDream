@@ -111,7 +111,16 @@ function circulate(w,item,at,draw,battles){
   }
   if(p&&p.wed===at&&adult(w.people[p.spouse],at)&&draw([true,false]))return change(w,item,at,'wedding',w.people[p.spouse],p.marriage);
   if(at<item.due)return;
-  const locals=t.population.map(i=>w.people[i]).filter(q=>q!==p&&adult(q,at));
+  function marketCrowd(town){
+    const ids=town.population;
+    const start=ids.indexOf(draw(ids)),crowd=[];
+    for(let i=0;i<ids.length&&crowd.length<12;i++){
+      const q=w.people[ids[(start+i)%ids.length]];
+      if(q!==p&&adult(q,at))crowd.push(q);
+    }
+    return crowd;
+  }
+  const locals=marketCrowd(t);
   if(!locals.length)return;
   if(!p){
     const action={missing:'recovery',buried:'excavation',shrine:'release',treasury:'release'}[item.status];
@@ -138,7 +147,7 @@ function circulate(w,item,at,draw,battles){
   if(roads.length&&(action==='smuggling'||action==='trade')){
     const road=draw(roads);
     const dest=w.towns[road.a===t.id?road.b:road.a];
-    const buyers=dest.population.map(i=>w.people[i]).filter(q=>adult(q,at));
+    const buyers=marketCrowd(dest);
     if(buyers.length){
       const step=change(w,item,at,action,draw(buyers));
       step.road=road.id;
@@ -203,7 +212,7 @@ export function collection(w){
       const [{dream:vision}]=pending.splice(i,1);
       const p=w.people[vision.id];
       if(adult(p,at))make(p,at,draw(['panel','pendant','book','mirror','lute']),null,vision);
-      delete p.study;
+      p.study=undefined;
     }
     for(const town of at===0?w.towns:[draw(w.towns)]){
       const adults=town.population.map(i=>w.people[i]).filter(q=>adult(q,at));

@@ -74,26 +74,60 @@ export function atlas(latest,person,visit,townId=person.townId,night=latest.nigh
     if(t.population){
       add(town,'p',[t.port?'Harbour':'Inland','Ruled by '+r.ruler,
         t.damage?'Rebuilding':t.stock===0?'Famine':t.stock===1?'Low stores':'Provisioned'].join(' · '));
-    }
-    if(t.population){
       add(town,'p','House '+r.house+' · '+r.policy+' · '+t.guilds+' workshops founded');
       add(town,'p',(t.sect?f.sect:f.name)+' keeps the shrine. '+(t.festival===undefined?t.custom:'Local households '+t.custom+'.'));
       add(town,'p',t.population.length+' recorded residents · '+t.population.filter(i=>world.people[i].age<18).length+' children');
     }
-    add(town,'b','Residents');
-    const people=add(town,'section','');
-    let ids=t.population??neighbours(world,id,person.personSeed);
-    if(!ids.length) ids=neighbours(world,id,0);
-    for(const seed of ids){
-      const p=world.people?.[seed]??resident(world,seed);
-      const button=add(people,'button',p.name+' · '+(p.age<18?'age '+p.age:p.trade));
-      const face=document.createElement('canvas');
-      face.className='portrait';
-      portrait(face,p);
-      button.prepend(face);
-      button.disabled=(seed===person.personSeed&&night===latest.night)||p.age<18;
-      button.onclick=()=>{dialog.close();visit(seed,night)};
+    const ids=t.population??neighbours(world,id,person.personSeed);
+    const bar=add(town,'div','');
+    bar.className='census';
+    let page=0,search,group;
+    if(t.population){
+      const recent=t.history.filter(e=>e.night>night-days);
+      const total=type=>recent.filter(e=>e.type===type).length;
+      add(bar,'div','Past year · '+total('birth')+' born · '+total('death')+' died · '+
+        (total('traveller')+total('refuge'))+' arrived');
+      add(bar,'div','Workshop mark · '+t.signs.seal);
+      search=add(bar,'input','');
+      search.type='search';
+      search.placeholder='Name, trade, culture or origin';
+      search.setAttribute('aria-label','Find a resident');
+      group=add(bar,'select','');
+      group.setAttribute('aria-label','Residents');
+      for(const [value,name] of [['all','All residents'],['adult','Dreamers'],['child','Children'],['birth','Born here'],
+        ['traveller','Beyond the map'],['refuge','Refugees'],['new','Arrived this year']])
+        add(group,'option',name).value=value;
+      search.oninput=group.onchange=()=>{page=0;list()};
     }
+    const nav=add(bar,'div',''),people=add(town,'section','');
+    function list(){
+      const filter=group?.value,needle=search?.value.trim().toLowerCase();
+      const rows=ids.map(seed=>world.people?.[seed]??resident(world,seed)).filter(p=>{
+        if(filter==='adult'&&p.age<18||filter==='child'&&p.age>=18||filter==='birth'&&!p.parents.length||
+           filter==='traveller'&&!p.beyond||filter==='refuge'&&p.origin===undefined||
+           filter==='new'&&(!(p.beyond||p.origin!==undefined)||p.arrived<=night-days))return false;
+        return !needle||[p.name,p.culture,p.race,p.age>=18?p.trade:'',p.beyond,world.towns[p.origin]?.name,p.personSeed].join(' ').toLowerCase().includes(needle);
+      });
+      const limit=12,first=page*limit;
+      nav.replaceChildren();
+      people.replaceChildren();
+      if(page)add(nav,'button','‹').onclick=()=>{page--;list()};
+      add(nav,'span',rows.length?' '+(first+1)+'–'+Math.min(rows.length,first+limit)+' of '+rows.length+' residents ':'No residents match');
+      if(first+limit<rows.length)add(nav,'button','›').onclick=()=>{page++;list()};
+      for(const p of rows.slice(first,first+limit)){
+        const seed=p.personSeed;
+        const origin=p.beyond??world.towns[p.origin]?.name;
+        const button=add(people,'button',p.name+' · '+p.age+(p.age<18?'':' · '+p.trade)+(origin?' · from '+origin:''));
+        button.title='№ '+seed+' · '+p.culture+' · '+p.race;
+        const face=document.createElement('canvas');
+        face.className='portrait';
+        portrait(face,p);
+        button.prepend(face);
+        button.disabled=(seed===person.personSeed&&night===latest.night)||p.age<18;
+        button.onclick=()=>{dialog.close();visit(seed,night)};
+      }
+    }
+    list();
     add(town,'b','Chronicle');
     const history=[...t.history].reverse();
     const label=h=>(h.night===undefined?h.year:dateOf(h.night))+' · '+h.fact;
@@ -101,7 +135,16 @@ export function atlas(latest,person,visit,townId=person.townId,night=latest.nigh
     if(history.length>8){
       const earlier=add(town,'details','');
       add(earlier,'summary','Earlier years');
-      for(const h of history.slice(8))add(earlier,'div',label(h));
+      let offset=8;
+      const more=add(earlier,'button','Older entries');
+      function older(){
+        for(const h of history.slice(offset,offset+30))add(earlier,'div',label(h));
+        offset+=30;
+        if(offset<history.length)earlier.append(more);
+        else more.remove();
+      }
+      more.onclick=older;
+      older();
     }
     if(!t.population||t.festival!==undefined)add(town,'p',t.event.custom);
     add(town,'b',f.name);

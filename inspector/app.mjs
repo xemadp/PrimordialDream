@@ -112,7 +112,7 @@ function inspect(d){
   }
   function visitAction(r){
     if(!d.scenes||r.status==='alive')return {label:'Visit '+r.name,run:()=>show(r.personSeed,d.seed)};
-    if(r.death&&r.death.night>0&&r.age>=18&&r.death.night-1-world.people[r.personSeed].born>=18*days)
+    if(r.death&&r.death.night>world.people[r.personSeed].arrived&&r.age>=18&&r.death.night-1-world.people[r.personSeed].born>=18*days)
       return {label:'Last night · '+r.name,run:()=>show(r.personSeed,d.seed,true,world.worldSeed,r.death.night-1)};
   }
   section('Relationships','links',p.relationships.map(r=>[r.name+' · '+r.role+(r.standing?' · '+r.standing:''),
@@ -172,16 +172,16 @@ function persist(){
 function valid(value){
   return /^[0-9]{1,10}$/.test(value) && Number(value)<=4294967295;
 }
-function show(person,seed,push=true,land=world?.worldSeed??'',night=world?.night??''){
+function show(person,seed,push=true,land=world?.worldSeed??'',night=world?.night??'',prepared){
   const dated=land!==''&&night!=='';
   if(!valid(person)||!valid(seed)||(land!==''&&!valid(land))||(dated&&(!valid(night)||Number(night)>360000))){
     $('error').textContent='Use whole numbers up to 4294967295. Night runs from 0 to 360000.';
     return false;
   }
   const when=dated?Number(night):undefined;
-  let next=world;
+  let next=prepared??world;
   if(land==='')next=undefined;
-  else if(world?.worldSeed!==Number(land)||world?.night!==when)
+  else if(next?.worldSeed!==Number(land)||next?.night!==when)
     next=dated?snapshot(Number(land),when):continent(Number(land));
   if(dated){
     const row=next.people[Number(person)];
@@ -212,7 +212,7 @@ function show(person,seed,push=true,land=world?.worldSeed??'',night=world?.night
   $('person').value=p.personSeed;
   $('seed').value=d.seed;
   $('name').textContent=p.name;
-  $('bio').textContent=[p.age+' years old',p.gender,p.race,p.trade,p.place.town].filter(Boolean).join('  ·  ');
+  $('bio').textContent=[p.age+' years old',p.gender,p.race,p.trade,p.place.town,p.beyond&&'from '+p.beyond].filter(Boolean).join('  ·  ');
   portrait($('face'),world?.people?.[p.personSeed]??p);
   $('number').textContent=(dated&&Number(land)===42&&when===currentNight(Date.now())&&selected(world)===p.personSeed&&d.seed===when?'Selected Dreamer · #':'Dream entry #')+d.seed;
   $('prose').textContent=render(d);
@@ -230,7 +230,7 @@ function restore(parts,push){
 function featured(){
   const night=currentNight(Date.now());
   const live=world?.worldSeed===42&&world?.night===night?world:snapshot(42,night);
-  show(selected(live),night,false,42,night);
+  show(selected(live),night,false,42,night,live);
 }
 $('tonight').onclick=()=>{
   if(location.hash)history.pushState(null,'',location.pathname+location.search);
@@ -268,12 +268,12 @@ function travel(land,night){
     .map(id=>next.people[id]).find(q=>q&&!q.death&&q.age>=18):null;
   const id=same?row.personSeed:kin?.personSeed??selected(next);
   const oldSeed=d.seed;
-  show(id,oldSeed,true,land,night);
+  show(id,oldSeed,true,land,night,next);
   if(!same){
     const box=$('absence');
     if(row?.death){
       box.textContent=row.name+' died on '+dateOf(row.death.night)+' · '+row.death.reason+'. '+(kin?'Reading a relative’s dream.':'');
-      if(row.death.night>0&&row.death.night-1-row.born>=18*days)
+      if(row.death.night>row.arrived&&row.death.night-1-row.born>=18*days)
         add(box,'button','Last night of '+row.name).onclick=()=>show(row.personSeed,oldSeed,true,land,row.death.night-1);
     }else box.textContent='No adult record here. Showing a living dreamer.';
   }

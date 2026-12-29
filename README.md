@@ -1,76 +1,46 @@
 # PrimordialDream
 
-*A place where dreams never end…*
+PrimordialDream is an interactive archive of dreams from a procedurally generated fantasy world. Thousands of people live across six realms. Their families, work, beliefs and private fears shape what they dream. Sometimes a dream changes what they do the next morning.
 
-[Enter PrimordialDream](https://xemadp.github.io/PrimordialDream/)
+[Explore PrimordialDream](https://xemadp.github.io/PrimordialDream/) · [Download the offline edition](https://github.com/xemadp/PrimordialDream/raw/refs/heads/master/Dream-Inspector.html)
 
-In Skarngarh, someone stamped a black hand on every sack of grain the crown took that winter. One sibling remembers pressing the seal into the wax. The other is still counting how many loaves they lost.
+## How a dream becomes history
 
-[Read Ghorulgar’s dream](https://xemadp.github.io/PrimordialDream/#42-88-0) · [Read Krazanmok’s dream](https://xemadp.github.io/PrimordialDream/#42-89-0)
+A craftsperson dreams of an unfamiliar animal and carves its likeness. The carving passes to another household. Years later, someone who grew up with it dreams of a similar creature. Across the mountains, a stranger describes the same markings.
 
-PrimordialDream is a procedural archive of fictional lives. Each dream draws on what the sleeper has experienced or heard. A familiar voice, a debt or a feeling of guilt can lead from one memory into another.
+The archive lets you investigate how these accounts might be connected. You can trace the carving through its owners, follow a rumour along a trade route, or compare the witnesses’ memories. Some similarities have a clear source. Others remain unexplained.
 
-## Selected Dreamer
+## A living world
 
-The world moves one night every 30 minutes. Its twelve months last 30 nights each. A year passes in seven and a half days. Everyone visiting at the same time sees the same **Selected Dreamer**.
+The world advances one fictional night every 30 minutes. A year lasts 360 nights, or seven and a half real days. Visitors who arrive on the same fictional night share a **Selected Dreamer**.
 
-Use **− Year** and **+ Year** to follow a life. Children grow up, families change, and a storm at the harbour can empty a distant storehouse. If a sleeper has died, look for a link to their last night. **Present** brings the reading back to the current date.
+Each of the 24 settlements has at least 320 residents. Children grow up, inherit trades and start families. Travellers bring stories and customs from beyond the map. A change of ruler can affect who learns magic, while a failed harvest can reshape relationships far from the fields.
 
-Read the dream first, then open **Behind the dream**. Follow a relationship into someone else’s dream, compare two accounts under **Shared event**, or open **Generation trace** to see how memories connected.
+## Exploring the archive
 
-## Explore the continent
+| View | What you can investigate |
+| --- | --- |
+| **Behind the dream** | The memories, emotions and unresolved conflicts that shaped a dream, and how one image led to another. |
+| **World map** | Settlements, roads and changing populations. Search for residents by name, trade, culture or origin. |
+| **Lives & history** | Family trees, personal ambitions and the consequences of decisions across generations. |
+| **Whispers** | Who heard a story, who passed it on and which details changed along the way. |
+| **Relics** | Illustrated objects and manuscripts, their makers, their owners and the dreams that inspired them. |
+| **Dream Bestiary** | Recurring apparitions, regional interpretations, disputed sightings and the evidence behind each name. |
 
-The **World map** shows six realms and 24 settlements. Follow roads across mountain divides, trace rivers to the coast, or choose a town to read its chronicle and meet its residents. Each sleeper has a 32×32 portrait drawn in black, deep indigo, violet and white. Look for familiar faces as you travel.
+## The Dream Engine
 
-- **Another dream** keeps the same person and changes the dream.
-- **New person** moves on to another life.
-- **Random dream** picks another person and dream in this world.
-- **New world** changes the continent.
-- **Compare dreams** shows five readings, another telling of the first dream and recurring lines.
-- **Generate** opens a world, person and dream on the night you specify. Clear Night for the original archive or clear World for a two-number reading.
+The simulation runs entirely in the browser using JavaScript, seeded randomness and local content. It reconstructs the world for a given date, builds each sleeper’s memories from their experiences, then uses associative links and procedural grammar to turn those memories into a dream. The engine requires no server, account or external service.
 
-Share the address after generating a dream to revisit those seeds. The same seeds replay within a version. As the world grows, older links may lead to different dreams.
+A shared link records the world, sleeper, dream seed and date. The same inputs reproduce a reading within a given version. As the engine evolves, older links may produce different results.
 
-## Lives & history
+## Saving and reading offline
 
-Open **Lives & history** on a dated reading. Follow a portrait through the family tree, compare how two people feel about one another in **Bonds**, or trace a decision back to the event that prompted it. The **Chronicle** lets you browse by year, settlement and kind of event. Choose **After dreams** to find sleepers who acted on something they saw in their sleep.
+**Save** preserves the original text in your browser’s journal. You can add ratings, tags and notes, then export the journal before changing devices or clearing browser data.
 
-### Whispers
+The offline edition contains the engine, fonts and artwork in a single file. Open it directly in a browser. The hosted and offline editions keep separate journals.
 
-A fire starts in a guildhall. By the time the news reaches another town, someone swears a nail can point to the next house that will burn.
+*PrimordialDream is intended for adults. Dreams and personal histories may include grief, violence and intimate themes.*
 
-[Read Arliamith’s dream](https://xemadp.github.io/PrimordialDream/#42-144-2699-2699). Open **Lives & history → Whispers → Heard by Arliamith** and follow **The red nail**. Each numbered telling identifies the speaker, the listener and the version they passed along. Select their names for a closer look.
+## License and credits
 
-[Visit the following morning](https://xemadp.github.io/PrimordialDream/#42-144-7-2700) and trace the pilgrimage in **Life**. Sylnaen remembers a torn sandal.
-
-The map’s year controls let you look back without changing the open dream. Watch for disputed passes, damaged towns, low grain stores and changes of faith. The residents are a sample of each settlement’s households. The world advances in seasons, whether anyone visits or not.
-
-## Relics — the Library of Lost Things
-
-Open **Relics** on a dated reading. Search by object, inscription, owner or number, or filter by region, century, material, workmanship, renown and whereabouts. Select a custody date to see the object as it was then. Names lead to lives, places to historical maps. A claim about a lost object can travel farther than the object itself.
-
-[Visit Morggol in world 42](https://xemadp.github.io/PrimordialDream/#42-81-7-720) and search for **#24**. Vrakadrak dreamed of a white stone and carved an idol. Skoromok gave it to a shrine but dreamed of it long afterwards. Follow the second dream to **#37**, the carving Skoromok made in return.
-
-The archive distinguishes dreams remembered by the simulation from other readings you can explore. A manuscript preserves its writer’s account. A whisper may be mistaken. Some objects seem to carry something of the last person who held them.
-
-## Dream Bestiary
-
-[Visit world 42 on night 2,800](https://xemadp.github.io/PrimordialDream/#42-81-7-2800). Open **Bestiary** and search for **Parzeldar**. A paper stag picked at a loose thread in the sky in Krazzam. See what the other sleepers made of its two ash spines. Choose **Map sightings** and step back a year to see which accounts had arrived by then.
-
-Each season the archive samples up to three sleepers. Two different witnesses must describe matching features before a figure earns a name. Recognizable borrowings from a previous encounter, a carving or a story don't count toward that threshold. Some accounts disagree over the number of eyes. Others may have mistaken one figure for another.
-
-A world's seed shapes its trade goods, wildlife, sacred names and workshop designs. As years pass, makers change their ornament and dreamers remember older forms. Follow the downy adder from the Bestiary back to the two carvings in Morggol.
-
-## Keep a journal
-
-**Save** keeps the original wording in your browser’s journal, even if a later version tells the dream differently. **Review dream** lets you add a private rating, tags and notes. Export the journal before clearing browser data or switching devices.
-
-## Read offline
-
-Download [Dream-Inspector.html](https://github.com/xemadp/PrimordialDream/raw/refs/heads/master/Dream-Inspector.html) and open it in a browser. The standalone edition includes the engine, fonts and artwork. The website and the offline copy keep separate journals.
-
-The Dream Engine runs entirely in your browser. The archive is intended for adults and can include grief, violence and intimate themes.
-
-## Credits
-
-Names are assembled from original regional sound patterns. [Jersey 10](https://github.com/google/fonts/tree/main/ofl/jersey10) and [DotGothic16](https://github.com/fontworks-fonts/DotGothic16) are distributed under the SIL Open Font License.
+PrimordialDream is distributed under the [GNU General Public License v3.0](LICENSE). The [Jersey 10](https://github.com/google/fonts/tree/main/ofl/jersey10) and [DotGothic16](https://github.com/fontworks-fonts/DotGothic16) typefaces are distributed under the SIL Open Font License.

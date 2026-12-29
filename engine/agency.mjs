@@ -9,7 +9,7 @@ export function standing(score){
 
 function project(key,at,draw,cause,other){
   const [want,fear]=ambitions[key];
-  return {key,want,fear,since:at,due:at+90*draw([6,9,12,16,20]),cause,other};
+  return {key,want,fear,since:at,due:at+90*draw([14,19,24,31,42,55,64]),cause,other};
 }
 
 function choose(p,t,realm,at,draw){
@@ -51,7 +51,9 @@ export function rememberedDream(w,at,biography,sample=0){
   const town=draw(w.towns);
   const eligible=town.population.filter(i=>night-w.people[i].born>=18*days);
   if(!eligible.length)return;
-  const id=draw(eligible);
+  // Include listeners and custodians in the seasonal sample even in populous towns.
+  const pool=sample===0&&draw([true,true,false])?eligible.filter(i=>w.people[i].heard.length||w.people[i].keepsakes.length):[];
+  const id=draw(pool.length?pool:eligible);
   const person=biography(w,id,night);
   const scene=dreamScenes(person,night).scenes[0];
   const event=person.history[scene.id];
@@ -67,9 +69,14 @@ export function rememberedDream(w,at,biography,sample=0){
 }
 
 function target(p,adults,goal,draw,kin){
-  const peers=adults.filter(q=>q!==p);
-  const named=peers.find(q=>q.personSeed===goal.other);
+  const named=goal.other===undefined?null:adults.find(q=>q!==p&&q.personSeed===goal.other);
   if(named)return named;
+  const start=adults.indexOf(draw(adults));
+  const peers=[];
+  for(let i=0;i<Math.min(16,adults.length);i++){
+    const q=adults[(start+i)%adults.length];
+    if(q!==p)peers.push(q);
+  }
   if(goal.key==='court'){
     const relatives=kin(p);
     const free=peers.filter(q=>q.spouse===undefined&&![...kin(q)].some(i=>relatives.has(i)));
@@ -137,13 +144,15 @@ function resolve(t,realm,p,q,goal,at,draw,note,dream){
 export function pursue(w,t,at,adults,kin,note,dream){
   const realm=w.realms[t.realm];
   for(const p of adults){
-    const draw=stream(w.worldSeed,p.personSeed,at+70913);
+
     const recent=p.log.at(-1);
     const bereaved=recent?.type==='mourning'&&recent.night===at;
     const obsolete=w.people[p.plan?.other]?.death||(p.plan?.key==='court'&&p.spouse!==undefined);
+    const inspired=dream?.id===p.personSeed;
+    if(!inspired&&!bereaved&&!obsolete&&p.plan&&at<p.plan.due)continue;
+    const draw=stream(w.worldSeed,p.personSeed,at+70913);
     if(!p.plan||bereaved||obsolete)
       p.plan=choose(p,t,realm,at,draw);
-    const inspired=dream?.id===p.personSeed;
     if(!inspired&&at<p.plan.due)continue;
     const goal=inspired?project(dream.key,at,draw,dream.cause,dream.other):p.plan;
     const q=target(p,adults,goal,draw,kin);

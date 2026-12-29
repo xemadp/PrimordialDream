@@ -7,7 +7,15 @@ export function listeners(w,teller,tale,at){
   const home=w.towns[teller.townId];
   const options=[];
   function gather(town,road){
-    for(const id of town.population){
+    // Rotate the market crowd each season. Kin and trusted contacts still have access.
+    const crowd=town.population;
+    const start=stream(w.worldSeed??0,town.id,at+teller.personSeed)(crowd.length?crowd:[0]);
+    const offset=crowd.indexOf(start);
+    const candidates=new Set();
+    for(let i=0;i<Math.min(18,crowd.length);i++)candidates.add(crowd[(offset+i)%crowd.length]);
+    if(!road)for(const id of [teller.spouse,...(teller.children??[]),...Object.keys(teller.trust).map(Number)])
+      if(w.people[id]?.townId===town.id)candidates.add(id);
+    for(const id of candidates){
       const p=w.people[id];
       if(p.death||at-p.born<18*days||tale.known.has(id)||teller.trust[id]<-1)continue;
       const weight=road?2:1+(teller.trust[id]>0?3:0)+(teller.spouse===id||teller.children.includes(id)?3:0);
@@ -29,11 +37,12 @@ function passOn(w,tale,carrier,at,note){
   const options=listeners(w,teller,tale,at);
   if(!options.length)return;
   const {p,road}=draw(options),town=w.towns[p.townId];
-  const [token,...claims]=rumours[tale.kind];
+  const [base,...claims]=rumours[tale.kind];
+  const token=tale.sign?[tale.sign,...base.slice(1)]:base;
   const prior=w.records[carrier.record].whisper;
   const level=prior?Math.min(claims.length-1,prior.level+draw([0,1,1])):0;
   const changed=prior&&level!==prior.level;
-  const claim=changed||!prior?claims[level]:prior.claim;
+  const claim=changed||!prior?claims[level]+(tale.sign?' under the sign of the '+tale.sign:''):prior.claim;
   const embellish=level>0&&draw([false,false,true]);
   const ending=embellish?localTales[w.realms[town.realm].culture]:changed?'':prior?.ending??'';
   const object=w.relics?.[w.records[tale.origin].relic];
@@ -75,7 +84,8 @@ export function whisperNetwork(w,note){
       const event=draw(candidates);
       const witnesses=event.actors.filter(id=>!w.people[id].death);
       if(witnesses.length){
-        const tale={origin:event.id,kind:event.type,image:rumours[event.type][0][0],path:[]};
+        const sign=['traveller','emblem'].includes(event.type)?w.people[event.actors[0]].emblem:undefined;
+        const tale={origin:event.id,kind:event.type,sign,image:sign??rumours[event.type][0][0],path:[]};
         w.tales.push(tale);
         active.push({...tale,known:new Set(event.actors),next:[{id:draw(witnesses),record:event.id,due:at}]});
       }

@@ -117,6 +117,7 @@ export function cabinet(world,{body,dialog,heading,add,button,read,chain,face,tr
     add(info,'b',where(r));
     add(info,'div',ownerList(r).length+' recorded hands · '+r.sightings.length+' remembered dreams');
     face(info,r.maker,'Maker · life history');
+    if(r.markRecord!==undefined)button(info,'Origin of the mark ›',()=>chain(r.markRecord));
     if(r.dream?.figure)button(info,'Bestiary · '+r.dream.figure.shape,()=>figure(r.dream.figure.key));
     if(r.writing){
       const sheet=add(body,'section','');

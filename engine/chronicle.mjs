@@ -1,3 +1,4 @@
+import { establish, nextId, arrive, season, minimum, recollect } from './settlement.mjs';
 import { register } from './bestiary.mjs';
 import { collection } from './relics.mjs';
 import { whisperNetwork } from './whispers.mjs';
@@ -48,6 +49,9 @@ export function snapshot(seed,night){
   w.year=year+Math.floor(night/days);
   w.people=[];
   w.records=[];
+  // Opening memories must retain their original fauna, resources and magical customs.
+  w.originalTowns=w.towns.map(t=>({...t,fauna:{...t.fauna}}));
+  w.originalRealms=w.realms.map(r=>({...r}));
   w.originalRoads=w.roads.map(r=>({...r}));
   for(const t of w.towns){
     t.port=ports.includes(t.id);
@@ -67,12 +71,16 @@ export function snapshot(seed,night){
     realm.house=realm.ruler;
     realm.policy='customary dues';
   }
-  function introduce(t,id,born,parents=[]){
-    const p=resident(w,id);
+  function introduce(t,id,born,parents=[],at=0){
+    // Keep the same record shape for households as their circumstances change.
+    const p={...resident(w,id),death:undefined,spouse:undefined,wed:undefined,
+      marriage:undefined,beloved:undefined,separated:false,lastBirth:undefined,
+      mentor:undefined,plan:undefined,workshop:false,onWatch:false,enlisted:undefined,
+      inheritance:undefined,inherited:false,study:undefined,widowed:undefined,
+      emblem:undefined,emblemSource:undefined,beyond:undefined,origin:undefined,route:undefined};
     p.born=born??-p.age*days;
     p.age=Math.floor((night-p.born)/days);
     p.parents=parents;
-    if(id>=192&&id%8===0)Object.assign(p,{trade:'market clerk',trace:'a smear of ink on a thumb'});
     p.lifespan=stream(seed,id,953)([62,68,72,78,82,89]);
     p.children=[];
     p.log=[];
@@ -81,18 +89,23 @@ export function snapshot(seed,night){
     p.holdings=new Set();
     p.trust={};
     p.temper=stream(seed,id,7891)(['generous','zealous','ambitious','resentful','cautious','restless']);
-    p.arrived=id<192?0:(Math.floor(id/192)-1)*90;
+    p.arrived=at;
     if(parents.length){
-      const elder=w.people[parents[0]];
+      const elder=w.people[stream(seed,id,8372)(parents)];
+      const bearer=elder.emblem?elder:parents.map(i=>w.people[i]).find(q=>q.emblem);
+      p.emblem=bearer?.emblem;
+      p.emblemSource=bearer?.emblemSource;
       p.race=elder.race;
       p.culture=elder.culture;
       p.name=localName(stream(seed,id,945),p.culture,new Set(parents.map(i=>w.people[i].name)));
     }
+    if(id>=192&&t.names.has(p.name))p.name=localName(stream(seed,id,37108),p.culture,t.names);
+    t.names.add(p.name);
     t.population.push(id);
     w.people[id]=p;
     return p;
   }
-  for(const t of w.towns) for(let slot=0;slot<8;slot++)introduce(t,t.id*8+slot);
+  for(const t of w.towns) establish(w,t,introduce);
   const age=(p,at)=>Math.floor((at-p.born)/days);
   function log(p,at,type,other,fact,record){
     const [label,kind,detail,image]=incidentsByName[type];
@@ -109,6 +122,7 @@ export function snapshot(seed,night){
     return id;
   }
   function die(t,p,at,reason,cause){
+    t.names.delete(p.name);
     p.death={night:at,reason};
     p.age=age(p,at);
     const record=note(t,at,p.name+' died · '+reason,{type:'death',actors:[p.personSeed],cause});
@@ -146,26 +160,33 @@ export function snapshot(seed,night){
     for(const t of w.towns){
       const draw=stream(seed,turn*24+t.id,991);
       const realm=w.realms[t.realm];
-      const people=t.population.map(i=>w.people[i]);
-      for(const p of people){
-        if(age(p,at)>=p.lifespan) die(t,p,at,'old age');
+      const adults=[],young=[];
+      let deaths=0;
+      for(const id of t.population){
+        const p=w.people[id];
+        const years=age(p,at);
+        if(years>=p.lifespan){die(t,p,at,'old age');deaths++}
+        else if(years>=18)adults.push(p);
+        else if(p.parents.length&&(years===8||years===16)&&at%days===p.born%days)young.push(p);
       }
-      const adults=people.filter(p=>!p.death&&age(p,at)>=18);
-      if(adults.length<8 || (turn%20===0&&adults.length<16)){
-        const id=(turn+1)*192+t.id*8+4;
-        for(let i=0;i<2;i++){
-          const newcomer=introduce(t,id+i,at-draw([18,19,21,24,28])*days);
-          adults.push(newcomer);
-          const frontier=t.routes.map(index=>w.roads[index]).find(r=>r.conflict!==undefined);
-          if(frontier&&frontier.conflict!==undefined){
-            const origin=w.towns[frontier.a===t.id?frontier.b:frontier.a];
-            newcomer.origin=origin.id;
-            newcomer.culture=w.realms[origin.realm].culture;
-            newcomer.name=localName(stream(seed,id+i,589),newcomer.culture,new Set());
-            const fact='fled the fighting at '+origin.name;
-            const record=note(t,at,newcomer.name+' '+fact,{type:'refuge',cause:frontier.conflict,actors:[id+i]});
-            log(newcomer,at,'arrival',id+1-i,fact,record);
-          }else log(newcomer,at,'arrival',id+1-i);
+      season(w,t,turn,note);
+      const living=t.population.length-deaths;
+      const capacity=t.capacity+(t.stock-2)*3-t.damage*5;
+      const travellers=turn&&living<capacity&&draw(seasons)<(t.port?2:1)?1:0;
+      // Leave room for unexpected casualties without tying migration to the clock.
+      const incoming=Math.max(travellers,minimum+3-living,Math.min(3,capacity-living-6));
+      for(let i=0;i<incoming;i++){
+        adults.push(arrive(w,t,at,draw,introduce,note,log,draw(adults)));
+      }
+      // Public duties rotate through households rather than always falling on the oldest id.
+      const offset=adults.indexOf(draw(adults));
+      if(offset)adults.unshift(...adults.splice(offset));
+      if(turn){
+        const privateDraw=stream(seed,t.id,41429+turn);
+        for(let i=0;i<5;i++){
+          const person=privateDraw(adults);
+          const other=privateDraw(adults);
+          if(person!==other)recollect(person,at,privateDraw,other.personSeed);
         }
       }
       for(const index of t.routes){
@@ -199,12 +220,22 @@ export function snapshot(seed,night){
         return ancestors;
       };
       const free=adults.filter(p=>p.spouse===undefined && age(p,at)<49);
-      if(free.length>1 && draw(seasons)===0){
+      for(let pairs=draw([0,1,1,2,2,3]);pairs&&free.length>1;pairs--){
         const a=draw(free);
         const relatives=family(a);
-        const partners=free.filter(b=>b.gender!==a.gender && ![...family(b)].some(i=>relatives.has(i)));
+        const start=free.indexOf(draw(free));
+        const partners=[];
+        for(let i=0;i<free.length&&partners.length<6;i++){
+          const b=free[(start+i)%free.length];
+          if(b.gender!==a.gender&&![...family(b)].some(i=>relatives.has(i)))partners.push(b);
+        }
+        const promised=w.people[a.beloved];
+        if(promised?.beloved===a.personSeed&&free.includes(promised)&&promised.gender!==a.gender&&
+            ![...family(promised)].some(i=>relatives.has(i)))partners.unshift(promised);
         if(partners.length){
           const b=partners.find(q=>q.personSeed===a.beloved&&q.beloved===a.personSeed)??draw(partners);
+          free.splice(free.indexOf(a),1);
+          free.splice(free.indexOf(b),1);
           const promise=a.log.findLast(e=>e.type==='promise'&&e.other===b.personSeed)?.record;
           const alliance=promise===undefined&&realm.policy==='patronage'&&(a.workshop||b.workshop);
           const record=note(t,at,a.name+' married '+b.name+(alliance?' under a charter of '+realm.ruler:''),
@@ -222,17 +253,19 @@ export function snapshot(seed,night){
               abandoned.log.push({night:at,type:'jilted',other:p.personSeed,kind:'parting',record,
                 fact:'heard of the marriage of '+p.name,feelings:['envy','grief'],image:'ribbon',
                 detail:'They sent me a piece of the wedding cake. I fed it to the dogs.'});
-              delete abandoned.beloved;
+              abandoned.beloved=undefined;
             }
-            delete p.beloved;
+            p.beloved=undefined;
           }
         }
       }
       const mothers=adults.filter(p=>p.gender==='female'&&!p.separated&&p.spouse!==undefined&&!w.people[p.spouse].death
         && age(p,at)<46&&at-p.wed>=270&&p.children.length<3&&at-(p.lastBirth??-900)>450);
-      if(t.population.length<32&&mothers.length&&draw(seasons)===0){
+      const births=Math.min(mothers.length,capacity-living-incoming,draw(t.stock?[1,1,2,2,3]:[0,1,1,2]));
+      for(let i=0;i<births;i++){
         const mother=draw(mothers),father=w.people[mother.spouse];
-        const child=introduce(t,(turn+1)*192+t.id*8,at,[mother.personSeed,father.personSeed]);
+        mothers.splice(mothers.indexOf(mother),1);
+        const child=introduce(t,nextId(t),at,[mother.personSeed,father.personSeed],at);
         const record=note(t,at,child.name+' was born to '+mother.name+' and '+father.name,
           {type:'birth',actors:[child.personSeed,mother.personSeed,father.personSeed],cause:mother.marriage});
         for(const p of [mother,father]){
@@ -241,7 +274,7 @@ export function snapshot(seed,night){
           log(p,at,'birth',child.personSeed,'welcomed '+child.name,record);
         }
       }
-      for(const p of people){
+      for(const p of young){
         if(p.parents.length&&age(p,at)===16&&at%days===p.born%days){
           const mentor=p.parents.map(i=>w.people[i]).find(q=>!q.death);
           if(mentor){
@@ -313,9 +346,10 @@ export function snapshot(seed,night){
         for(let i=0;i<casualties&&victims.length>1;i++){
           const victim=draw(victims);
           victims.splice(victims.indexOf(victim),1);
+          deaths++;
           die(t,victim,at,type==='wave'?'the tsunami':type==='raid'?'the raid':type==='fire'?'the fire':'a fall',record);
         }
-        for(const p of [chosen,...victims.filter(()=>draw(seasons)===0)]){
+        for(const p of [chosen,...victims.slice(0,32).filter(()=>draw(seasons)===0)]){
           w.records[record].actors.push(p.personSeed);
           const companion=p===chosen?victims[0]:chosen;
           log(p,at,type,companion.personSeed,actor?'saw how '+fact:'lived through the year we '+({
@@ -324,8 +358,8 @@ export function snapshot(seed,night){
           })[type],record);
         }
       }
-      t.population=t.population.filter(i=>!w.people[i].death);
-      pursue(w,t,at,adults.filter(p=>!p.death),family,note,dream);
+      if(deaths)t.population=t.population.filter(i=>!w.people[i].death);
+      pursue(w,t,at,deaths?adults.filter(p=>!p.death):adults,family,note,dream);
       if(turn%4===3)harvest(w,t,at,note);
     }
     transmit(at);
@@ -349,15 +383,18 @@ function lifeAtTurn(w,id,night){
   const ageNow=q=>q.death?q.age:Math.floor((night-q.born)/days);
   if(!row||row.death||ageNow(row)<18)throw new RangeError('Choose a living adult on this night');
   const founder=id<192;
-  const base=founder?inhabitant({...w,year,roads:w.originalRoads},id):null;
+  const base=founder?inhabitant({...w,year,towns:w.originalTowns,realms:w.originalRealms,roads:w.originalRoads},id):null;
   const draw=stream(w.worldSeed,id,7138);
   const trait=draw(traits);
   const p=base??{...resident(w,id),relationships:[],history:[],memories:[],
-    traits:[trait,draw(traits.filter(t=>t!==trait))],home:'a room above the market',
+    traits:[trait,draw(traits.filter(t=>t!==trait))],home:draw(['a room above the market','a loft behind the ovens','a house on the old road','a room under the eaves','a courtyard full of cousins','a rented attic']),
     belief:draw(['devout','doubtful','lapsed']),means:'getting by'};
   const town=w.towns[row.townId],realm=w.realms[town.realm];
   Object.assign(p,{age:ageNow(row),name:row.name,gender:row.gender,race:row.race,culture:row.culture,night,
     regionId:town.realm,district:town.districts[id%3],god:realm.faith.god,rite:realm.faith.rite,stock:town.stock,port:town.port});
+  p.knowsMagic=row.knowsMagic;
+  p.place.magic=row.place.magic;
+  p.beyond=row.beyond;
   p.temper=row.temper;
   p.plan=row.plan?{...row.plan}:null;
   p.place.custom=town.custom;

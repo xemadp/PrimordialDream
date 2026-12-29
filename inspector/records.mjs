@@ -102,6 +102,8 @@ export function records(world,person,visit,openMap,start){
     face(heading,focus,town.name+' · '+(p.age<18?'age '+p.age:p.trade),family);
     if(p.onWatch)add(heading,'div','Serving on the watch');
     if(p.workshop)add(heading,'div','Workshop keeper');
+    if(p.beyond)add(heading,'div','Beyond the map · '+p.beyond+' · arrived '+dateOf(p.arrived));
+    if(p.emblem)button(heading,'Household mark · '+p.emblem+' ›',()=>chain(p.emblemSource));
     if(p.origin!==undefined)add(heading,'div','From '+world.towns[p.origin].name);
     add(heading,'div',p.temper+' · '+(p.born>=0?'Born '+dateOf(p.born):'Born in '+(year+Math.floor(p.born/days))));
     if(p.death)add(heading,'div','Died '+dateOf(p.death.night)+' · '+p.death.reason);
@@ -135,7 +137,7 @@ export function records(world,person,visit,openMap,start){
       if(event.record!==undefined)button(line,'Trace event ›',()=>chain(event.record));
     }
     if(focus<192){
-      const early=inhabitant({...world,year,roads:world.originalRoads},focus);
+      const early=inhabitant({...world,year,towns:world.originalTowns,realms:world.originalRealms,roads:world.originalRoads},focus);
       for(const event of [...early.history].reverse()){
         const line=add(body,'section','');
         add(line,'b','Age '+event.age+' · '+early.relationships[event.tie].name);
@@ -202,6 +204,10 @@ export function records(world,person,visit,openMap,start){
     add(line,'p',e.fact);
     const tale=world.tales.find(t=>t.origin===(e.whisper?.root??id));
     if(tale)button(line,'Follow the '+tale.image+' ›',()=>trail(tale));
+    if(e.type==='traveller'||e.type==='emblem'){
+      for(const r of world.relics.filter(r=>r.markRecord===id))
+        button(line,'Mark on '+r.name,()=>relic(r.id));
+    }
     if(e.relic!==undefined)button(line,'Relic · '+world.relics[e.relic].name,()=>relic(e.relic));
     if(e.wish)add(line,'div','Wanted to '+e.wish+' · '+e.outcome);
     if(e.dream){
@@ -250,15 +256,23 @@ export function records(world,person,visit,openMap,start){
     }
     select('Year',Array.from({length:world.year-year+1},(_,i)=>[world.year-i,world.year-i]),when,v=>when=Number(v));
     select('Settlement',[['all','All settlements'],...world.towns.map(t=>[t.id,t.name])],place,v=>place=v);
-    select('Event kind',[['all','All events'],['dream','After dreams'],['whisper','Whispers'],['public','Public affairs'],['wish','Decisions']],filter,v=>filter=v);
+    select('Event kind',[['all','All events'],['dream','After dreams'],['whisper','Whispers'],['public','Public affairs'],['wish','Decisions'],['birth','Births'],['death','Deaths'],['traveller','Beyond the map'],['refuge','Refugees'],['emblem','Workshop marks'],['wildlife','Wildlife'],['market','Markets'],['arts','Magic & industry']],filter,v=>filter=v);
     const rows=world.records.filter(e=>e.year===when&&(place==='all'||e.town===Number(place))&&
-      (filter==='all'||(filter==='public'?!e.wish&&!e.whisper:!!e[filter]))).reverse();
+      (filter==='all'||e.type===filter||(filter==='public'?!e.wish&&!e.whisper:!!e[filter]))).reverse();
     if(!rows.length)add(body,'p','No entries for this selection.');
-    for(const e of rows){
+    let shown=0;
+    const more=button(body,'Older entries',draw);
+    function draw(){
+      for(const e of rows.slice(shown,shown+40)){
       const line=add(body,'section','');
       add(line,'b',dateOf(e.night)+' · '+world.towns[e.town].name);
       button(line,(e.dream?'☾ ':'')+e.fact+' ›',()=>chain(e.id));
+      }
+      shown+=40;
+      if(shown<rows.length)body.append(more);
+      else more.remove();
     }
+    draw();
   }
   get('shutRecords').onclick=()=>dialog.close();
   if(typeof start==='number')relic(start);
